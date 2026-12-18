@@ -34,3 +34,30 @@
 2026-12-18 19:56 pi4-socrates soft-win640-direct [ref_soft]:  (presents 3, GPU waits 0.3+0.0 ms)
 2026-12-18 20:15 pi4-socrates soft-win640-eb3ab80 [ref_soft]: 632 frames, 8.1 seconds: 78.5 fps (presents 3, GPU waits 0.3+0.0 ms)
 2026-12-18 20:21 pi4-socrates soft-win640-fixed [ref_soft]: 632 frames, 8.0 seconds: 79.1 fps (presents 3, GPU waits 0.3+0.0 ms)
+2026-12-18 20:32 romac-q2 gl1-win640 [ref_gl1]: 632 frames, 2.2 seconds: 287.5 fps
+2026-12-18 20:32 romac-q2 gl1-full1280 [ref_gl1]: 632 frames, 2.8 seconds: 229.2 fps
+2026-12-18 20:33 romac-q2 prof romac-gl1-1280 [ref_gl1]: 632 frames, 2.6 seconds: 246.8 fps
+2026-12-18 20:44 romac-q2 prof romac-gl1-1280 [ref_gl1]: 0 frames, 18.2 seconds: 0.0 fps
+2026-12-18 20:45 romac-q2 prof romac-gl1-1280 [ref_gl1]: 632 frames, 2.8 seconds: 224.0 fps
+2026-12-18 20:45 romac-q2 prof romac-gl1-1280 [ref_gl1]: 632 frames, 3.2 seconds: 199.4 fps
+2026-12-18 20:46 romac-q2 prof romac-gl1-1280 [ref_gl1]: 632 frames, 3.0 seconds: 210.0 fps
+2026-12-18 20:47 pi4-socrates prof pi4-gl1-1280 [ref_gl1]: 632 frames, 5.2 seconds: 120.8 fps (presents 654, GPU waits 1032.9+1295.6 ms)
+2026-12-18 20:47 pi4-socrates prof pi4-gl1-1280 [ref_gl1]: 632 frames, 5.2 seconds: 120.8 fps (presents 654, GPU waits 1033.6+1291.3 ms)
+2026-12-18 20:47 pi4-socrates prof pi4-gl1-1280 [ref_gl1]: 632 frames, 5.2 seconds: 121.2 fps (presents 654, GPU waits 1040.0+1291.9 ms)
+2026-12-18 20:48 pi4-socrates gl1-full1280-base [ref_gl1]: 632 frames, 5.2 seconds: 121.2 fps (presents 654, GPU waits 1039.5+1297.6 ms)
+2026-12-18 20:48 pi4-socrates gl1-full1280-nodyn [ref_gl1]: 632 frames, 4.3 seconds: 145.4 fps (presents 654, GPU waits 1462.3+0.0 ms)
+2026-12-18 20:49 pi4-socrates gl1-full1280-tile [ref_gl1]: 632 frames, 3.9 seconds: 162.8 fps (presents 654, GPU waits 1007.4+0.0 ms)
+2026-12-18 20:50 pi4-socrates gl1-win640-tile [ref_gl1]: 632 frames, 2.5 seconds: 255.6 fps (presents 654, GPU waits 163.8+0.0 ms)
+2026-12-18 20:50 romac-q2 gl1-full1280-tile [ref_gl1]: 632 frames, 8.5 seconds: 74.4 fps
+2026-12-18 20:50 romac-q2 gl1-win640-tile [ref_gl1]: 632 frames, 2.1 seconds: 294.0 fps
+2026-12-18 20:51 romac-q2 gl1-full1280-base [ref_gl1]: 632 frames, 4.9 seconds: 128.7 fps
+2026-12-18 20:52 romac-q2 gl1-full1280-tile [ref_gl1]: 632 frames, 9.2 seconds: 68.8 fps
+2026-12-18 20:53 romac-q2 gl1-full1280-base [ref_gl1]: 632 frames, 8.6 seconds: 73.4 fps
+2026-12-18 20:53 romac-q2 ab-base [ref_gl1]: 632 frames, 2.9 seconds: 220.2 fps
+2026-12-18 20:54 romac-q2 ab-tile [ref_gl1]: 632 frames, 3.6 seconds: 176.5 fps
+2026-12-18 20:54 romac-q2 ab-base [ref_gl1]: 632 frames, 2.9 seconds: 218.7 fps
+2026-12-18 20:54 romac-q2 ab-tile [ref_gl1]: 632 frames, 3.0 seconds: 207.2 fps
+2026-12-18 20:55 romac-q2 ab-base [ref_gl1]: 632 frames, 6.2 seconds: 101.3 fps
+2026-12-18 20:55 romac-q2 ab-tile [ref_gl1]: 632 frames, 4.4 seconds: 144.7 fps
+2026-12-18 20:56 pi4-socrates gl1-full1280-auto [ref_gl1]: 632 frames, 3.9 seconds: 162.5 fps (presents 654, GPU waits 996.5+0.0 ms)
+2026-12-18 20:56 romac-q2 gl1-full1280-auto [ref_gl1]: 632 frames, 3.0 seconds: 211.3 fps

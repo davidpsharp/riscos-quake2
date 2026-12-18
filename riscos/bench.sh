@@ -10,7 +10,7 @@ set -e
 RO=${RO:-$HOME/code/RORTH/tools/ro-run}
 T=$1; L=$2; shift 2
 APP=${APP:-q2.!YQuake2}
-LOOPS=${LOOPS:-1}   # LOOPS=N plays the demo N times (for profiling: more samples)
+LOOPS=${LOOPS:-1}   # LOOPS=N chains the demo N times: broken (the second play shows 0 frames)
 D=$(mktemp -d)
 [ $(($# % 2)) -eq 0 ] || { echo "bench: cvar settings must be name value pairs, got: $*" >&2; exit 2; }
 {

@@ -1282,7 +1282,14 @@ R_Register(void)
 	gl1_pointparameters = ri.Cvar_Get("gl1_pointparameters", ONLY_ENABLED_IN_GL1, CVAR_ARCHIVE);
 	gl1_multitexture = ri.Cvar_Get("gl1_multitexture", "1", CVAR_ARCHIVE);
 #ifndef YQ2_GL1_GLES
+#ifdef __riscos__
+	/* RISC OS: -1 (the default) means on for the Raspberry Pi's V3D (tile based;
+	   a Pi 4 at 1280x800: 121 -> 163 fps, as dynamic lightmaps no longer wait
+	   for the GPU), off elsewhere (RoMac: no gain) */
+	gl1_tilerendering = ri.Cvar_Get("gl1_tilerendering", "-1", CVAR_ARCHIVE);
+#else
 	gl1_tilerendering = ri.Cvar_Get("gl1_tilerendering", "0", CVAR_ARCHIVE);
+#endif
 #endif
 
 	gl_drawbuffer = ri.Cvar_Get("gl_drawbuffer", "GL_BACK", 0);
@@ -1761,7 +1768,10 @@ RI_Init(void)
 	gl_config.tilerendering = false;
 
 	if ( gl_config.multitexture
-#ifndef YQ2_GL1_GLES
+#ifdef __riscos__
+		&& (gl1_tilerendering->value > 0 || (gl1_tilerendering->value < 0 &&
+			!strncmp((const char *)glGetString(GL_RENDERER), "V3D", 3)))
+#elif !defined(YQ2_GL1_GLES)
 		&& gl1_tilerendering->value
 #endif
 	)
