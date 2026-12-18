@@ -923,6 +923,17 @@ IN_Update(void)
 				 * see also https://bugzilla.libsdl.org/show_bug.cgi?id=3188 */
 				SDL_Scancode sc = event.key.keysym.scancode;
 
+#ifdef __riscos__
+				/* RISC OS: Alt+Return switches between a window and full screen */
+				if (sc == SDL_SCANCODE_RETURN && (event.key.keysym.mod & KMOD_ALT))
+				{
+					if (down)
+					{
+						Cvar_SetValue("vid_fullscreen", vid_fullscreen->value ? 0 : 1);
+					}
+				}
+				else
+#endif
 				if (sc >= SDL_SCANCODE_1 && sc <= SDL_SCANCODE_0)
 				{
 					/* Note that the SDL_SCANCODEs are SDL_SCANCODE_1, _2, ..., _9, SDL_SCANCODE_0

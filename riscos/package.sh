@@ -15,6 +15,8 @@ arm-riscos-gnueabihf-strip -o "$A/!RunImage,e1f" $P
 cp $RISCOS_TOOLCHAIN/riscos/PThrTicker,ffa $A/ 2>/dev/null || cp $RISCOS_DEVKIT/riscos/PThrTicker,ffa $A/
 cp $RISCOS_DEVKIT/LICENCES.txt "$A/Licences,fff" 2>/dev/null || true
 cp yquake2/LICENSE "$A/COPYING,fff"
+sh riscos/launcher/build.sh >/dev/null
+cp build/launcher/Launcher,ff8 $A/
 mkdir -p $A/baseq2
 V=$(sed -n 's/^#define RISCOS_PORT_VERSION "\(.*\)"/\1/p' yquake2/src/backends/riscos/header/riscos.h)
 python3 $RCD_DIR/package/rozip.py $B/YQuake2-riscos-$V.zip -C $B/app "!YQuake2"

@@ -42,22 +42,35 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
 
 ## Running
 
-Put `baseq2` (the full game's pak files, or the free demo's `pak0.pak`) in `!YQuake2`. Settings,
+Install `YQuake2` from PackMan, or unpack the release zip. With no game data, `!Run` starts the
+launcher (`riscos/launcher`, adapted from riscos-quake3's): it downloads id's demo installer
+(`q2-314-demo-x86.exe`, 39 MB, a zip) from a mirror of id's FTP site, checks its SHA-256, shows id's
+licence, and only if it's accepted unpacks `Install/Data/baseq2` (`pak0.pak`, checked, and the
+player skins) into `!YQuake2.baseq2`, then starts the game. Dropping the installer on its icon
+skips the download. For the full game, put its `baseq2` files in `!YQuake2.baseq2`. Settings,
 saves and the log go there too (`-portable`). Needs !MesaLibs (20.3.5-28 or later) and
 !SharedLibs in `!Boot.Resources`, and !RISC3D for the GPU. `stdout` and `stderr` go beside
 `!RunImage`.
 
-## Status (18 Dec 2026, Pi 4 `pi4-socrates`, the demo's `q2demo1.dm2` timedemo at 640x480)
+The icon is drawn by `riscos/tools/make_icon.py` (a stencilled "Q2" on armour plate, nothing of
+id's logos) and made into `!Sprites`/`!Sprites22` by `riscos/tools/make_sprites.py`.
 
-| Renderer | fps |
-|---|---|
-| OpenGL 1 on the GPU (RISC3D, V3D) | 154 |
-| Software renderer | 84 |
-| OpenGL 1 on riscos-mesa in software | 4.3 |
+## Status (18 Dec 2026, the demo's `q2demo1.dm2` timedemo, uncapped)
 
-Full screen and in a desktop window both work. Not done yet: the icon, `!Help`, Info window,
-Alt+Enter window toggle, the launcher that fetches the demo, USB pads (riscospads), Pi 2/3
-testing, PackMan package.
+| Machine, renderer | Size | fps |
+|---|---|---|
+| Pi 4, OpenGL 1 on the GPU (RISC3D, V3D) | 640x480 window | 256 |
+| Pi 4, OpenGL 1 on the GPU | 1280x800 full screen | 163 |
+| RoMac (M3 Pro), OpenGL 1 through RISC3D | 640x480 window | 294 |
+| RoMac, OpenGL 1 through RISC3D | 1280x800 full screen | about 210 |
+| Pi 4, software renderer | 640x480 window | 79 |
+| Pi 2, software renderer | 640x480 window | 22 |
+| Pi 4, OpenGL 1 on riscos-mesa in software | 640x480 | 4.3 |
+
+Full screen is a window over the desktop (Andy's SDL hint), not a mode change. GL1's
+`gl1_tilerendering` is on by default on the Pi's V3D (lightmap copies, so texture updates don't
+wait for the GPU). The demo download was tested on RoMac and a Pi 3. Not done yet: USB pads
+(riscospads); Alt+Return (in the code, untried with a real keyboard).
 
 RISC OS port, copyright David Sharp 2026: the files under `riscos/` and
 `yquake2/src/backends/riscos/`. Yamagi Quake II's own files keep their notices. GPL 2
