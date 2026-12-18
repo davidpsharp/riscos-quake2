@@ -1,0 +1,22 @@
+2026-12-18 19:02 pi4-socrates gl1-win640 [V3D 4.2.14.0]: 633 frames, 2.7 seconds: 235.0 fps
+2026-12-18 19:04 pi4-socrates soft-win640 [V3D 4.2.14.0]: 632 frames, 8.0 seconds: 79.5 fps
+2026-12-18 19:04 pi4-socrates prof soft [ref_soft]: 632 frames, 7.9 seconds: 79.6 fps
+2026-12-18 19:05 pi4-socrates prof soft [ref_soft]: 632 frames, 7.9 seconds: 80.0 fps
+2026-12-18 19:17 pi4-socrates prof soft [ref_soft]: 0 frames, 13.0 seconds: 0.0 fps
+2026-12-18 19:17 pi4-socrates gl1-win1024 r_mode 6 [ref_gl1]: 632 frames, 2.7 seconds: 235.6 fps
+2026-12-18 19:18 pi4-socrates gl1-full1280 vid_fullscreen 1 r_mode -2 [ref_gl1]: 632 frames, 2.7 seconds: 233.6 fps
+2026-12-18 19:18 pi4-socrates soft-win1024 vid_renderer soft r_mode 6 [ref_gl1]: 632 frames, 2.7 seconds: 234.4 fps
+2026-12-18 19:18 pi4-socrates soft-full1280 vid_renderer soft vid_fullscreen 1 r_mode -2 [ref_gl1]: 632 frames, 2.7 seconds: 233.9 fps
+2026-12-18 19:19 pi4-socrates gl1-win1024 [ref_gl1]: 632 frames, 3.2 seconds: 198.8 fps
+2026-12-18 19:19 pi4-socrates gl1-full1280 [ref_gl1]: 632 frames, 8.3 seconds: 76.5 fps
+2026-12-18 19:20 pi4-socrates soft-win1024 [ref_soft]: 632 frames, 10.3 seconds: 61.1 fps
+2026-12-18 19:20 pi4-socrates soft-full1280 [ref_soft]: 632 frames, 15.8 seconds: 40.1 fps
+2026-12-18 19:21 pi4-socrates gl1-win640 [ref_gl1]: 632 frames, 2.6 seconds: 239.0 fps (presents 654, GPU waits 168.7+192.9 ms)
+2026-12-18 19:21 pi4-socrates gl1-full640 [ref_gl1]: 632 frames, 4.0 seconds: 157.4 fps (presents 3, GPU waits 0.3+1098.4 ms)
+2026-12-18 19:22 pi4-socrates gl1-full640-fswin [ref_gl1]: 632 frames, 2.6 seconds: 241.4 fps (presents 654, GPU waits 165.7+191.6 ms)
+2026-12-18 19:22 pi4-socrates gl1-full1280-fswin [ref_gl1]: 632 frames, 5.2 seconds: 121.5 fps (presents 654, GPU waits 1043.0+1298.4 ms)
+2026-12-18 19:23 pi4-socrates gl1-fs2-desktop [ref_gl1]: 632 frames, 3.9 seconds: 163.3 fps (presents 654, GPU waits 697.8+458.8 ms)
+2026-12-18 19:24 pi4-socrates soft-fs2-desktop [ref_soft]: 632 frames, 34.5 seconds: 18.3 fps (presents 3, GPU waits 0.3+0.0 ms)
+2026-12-18 19:25 pi4-socrates soft-fs2-sdlgl [ref_soft]: 632 frames, 34.5 seconds: 18.3 fps (presents 3, GPU waits 0.3+0.0 ms)
+2026-12-18 19:26 pi4-socrates soft-win640-sdlgl [ref_soft]: 632 frames, 8.0 seconds: 79.1 fps (presents 3, GPU waits 0.3+0.0 ms)
+2026-12-18 19:26 pi4-socrates soft-fs1-640-hint [ref_soft]: 632 frames, 8.0 seconds: 79.3 fps (presents 3, GPU waits 0.3+0.0 ms)

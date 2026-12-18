@@ -29,6 +29,9 @@
 
 #include "../../common/header/common.h"
 #include "header/ref.h"
+#ifdef __riscos__
+#include "../../backends/riscos/header/riscos.h"
+#endif
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_video.h>
@@ -418,6 +421,17 @@ GLimp_Init(void)
 
 	if (!SDL_WasInit(SDL_INIT_VIDEO))
 	{
+#ifdef __riscos__
+		/* The Info window, from the icon bar menu (Andy Youll's SDL in !MesaLibs) */
+		SDL_SetHint("SDL_RISCOS_APP_PURPOSE", "Quake II engine");
+		SDL_SetHint("SDL_RISCOS_APP_AUTHOR", "id Software; Yamagi Quake II contributors");
+		SDL_SetHint("SDL_RISCOS_APP_PORTED_BY", "David Sharp");
+		SDL_SetHint("SDL_RISCOS_APP_VERSION", RISCOS_PORT_VERSION " (" RISCOS_PORT_DATE ")");
+		/* Full screen as a window over the whole desktop, not a mode change: a
+		   mode change has every frame copied to the screen (a Pi 4's GPU at
+		   1280x800: 76 fps against 121). It still multitasks. */
+		SDL_SetHint("SDL_RISCOS_FULLSCREEN_WINDOW", "1");
+#endif
 		if (SDL_Init(SDL_INIT_VIDEO) == -1)
 		{
 			Com_Printf("Couldn't init SDL video: %s.\n", SDL_GetError());
