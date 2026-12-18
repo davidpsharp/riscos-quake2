@@ -17,5 +17,5 @@ cp $RISCOS_DEVKIT/LICENCES.txt "$A/Licences,fff" 2>/dev/null || true
 cp yquake2/LICENSE "$A/COPYING,fff"
 mkdir -p $A/baseq2
 V=$(sed -n 's/^#define RISCOS_PORT_VERSION "\(.*\)"/\1/p' yquake2/src/backends/riscos/header/riscos.h)
-python3 $RCD_DIR/package/rozip.py $B/yquake2-riscos-$V.zip -C $B/app "!YQuake2"
-ls -l $A $B/yquake2-riscos-$V.zip
+python3 $RCD_DIR/package/rozip.py $B/YQuake2-riscos-$V.zip -C $B/app "!YQuake2"
+ls -l $A $B/YQuake2-riscos-$V.zip

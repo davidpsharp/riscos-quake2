@@ -1,0 +1,15 @@
+Yamagi Quake II for RISC OS
+
+Quake II engine: copyright id Software, Inc. 1997-2001
+Yamagi Quake II: copyright its contributors, https://github.com/yquake2/yquake2
+RISC OS port: copyright David Sharp 2026
+
+Yamagi Quake II and its RISC OS port are free software under the GNU General
+Public License version 2 (or later, as Yamagi Quake II allows).
+
+The licence texts are in !YQuake2:
+  COPYING   Yamagi Quake II and this port (GPL-2)
+  Licences  riscos-mesa's libraries (SDL2 and Mesa, from !MesaLibs) and
+            their licences
+
+Quake II's game data is id Software's and isn't included.

@@ -1,0 +1,23 @@
+Package: YQuake2
+Priority: Optional
+Section: Games
+Maintainer: David Sharp <22786950+davidpsharp@users.noreply.github.com>
+Standards-Version: 0.6.0
+Version: 0.1.0-1
+Depends: SharedUnixLibrary (>= 1.16), ARMEABISupport (>= 1.03), SharedLibs, MesaLibs (>= 20.3.5.0.28), RISC3D (>= 0.13.0.5)
+Components: Apps.Games.!YQuake2 (Movable)
+Environment: vfp
+Homepage: https://www.yamagi.org/quake2/
+Licence: Free
+Description: Quake II's engine (Yamagi Quake II), for the Raspberry Pi
+ Yamagi Quake II, an enhanced version of id Software's Quake II engine,
+ ported to RISC OS. In a desktop window or full screen (Alt+Enter).
+ .
+ Needs a Raspberry Pi 2 or later with RISC OS 5. On a Pi 4 RISC3D, Andy
+ Youll's 3D driver, draws it on the GPU; elsewhere Quake II's own software
+ renderer draws it. RISC3D comes from his PackMan source:
+ https://adyoull.github.io/riscos-packages/pkg/index
+ with MesaLibs (riscos-mesa), and SharedLibs from riscos.info's source:
+ http://www.riscos.info/packages/pkg/raspberrypi
+ The game data isn't included: copy the free demo's or the full game's
+ pak0.pak into !YQuake2.baseq2. !Help says how.

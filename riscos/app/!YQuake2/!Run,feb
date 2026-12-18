@@ -30,6 +30,8 @@ RMEnsure SharedSoundBuffer 0.07 IfThere System:Modules.SSBuffer Then RMLoad Syst
 RMEnsure DigitalRenderer 0.55 IfThere System:Modules.DRenderer Then RMLoad System:Modules.DRenderer
 RMEnsure VideoOverlay 0.00 IfThere System:Modules.VideoOverlay Then RMLoad System:Modules.VideoOverlay
 
+| No game data: say where it goes (the launcher that downloads the demo comes later)
+IfThere <YQuake2$Dir>.baseq2.pak0/pak Then Else Error Yamagi Quake II needs Quake II's game data: copy pak0.pak (from the free demo, or the full game's baseq2 folder) into !YQuake2.baseq2, then run it again. !Help says more.
 Dir <YQuake2$Dir>
 | The heap is a dynamic area, so the slot only holds the program: its code and
 | zero-initialised data (about 46 MB), all of which an ELF program's slot must hold.
