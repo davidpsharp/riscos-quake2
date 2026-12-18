@@ -52,7 +52,7 @@ while [ $i -lt 120 ]; do
 done
 sleep 5
 R=$(grep -E "frames, .* seconds: .* fps" $D/stdout | tail -1)
-V=$($RO -t $T cmd 'V3DRender requests' 2>/dev/null | awk '/PRESENT/ {p=$2} /SYNCOBJ_WAIT/ {w=$7} /WAIT_BO/ {b=$7} END { if (p != "") printf " (presents %s, GPU waits %s+%s ms)", p, w, b }')
+V=$($RO -t $T cmd 'V3DRender requests' 2>/dev/null | awk '/PRESENT/ {p=$2} /SYNCOBJ_WAIT/ {w=$7} /WAIT_BO/ {b=$7} /GPU busy/ {g=$NF} END { if (p != "") printf " (presents %s, GPU waits %s+%s ms, GPU busy %s)", p, w, b, g }')
 R="$R$V"
 G=$(sed -n "s/^Successfully loaded \(ref_[a-z0-9]*\).*/\1/p" $D/stdout | tail -1)
 echo "$(date '+%Y-%m-%d %H:%M') $T $L${G:+ [$G]}: ${R:-NO RESULT}" | tee -a bench-results.txt
