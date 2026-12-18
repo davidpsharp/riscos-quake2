@@ -355,7 +355,9 @@ Qcommon_Init(int argc, char **argv)
 	}
 
 	// The filesystems needs to be initialized after the cvars.
+	Q2Prof_Mark("fs");
 	FS_InitFilesystem();
+	Q2Prof_Mark("configs");
 
 	// Add and execute configuration files.
 	Qcommon_ExecConfigs(true);
@@ -399,13 +401,16 @@ Qcommon_Init(int argc, char **argv)
 	}
 
 	// Start late subsystem.
+	Q2Prof_Mark("sysinit");
 	Sys_Init();
 	NET_Init();
 	Netchan_Init();
 	SV_Init();
 #ifndef DEDICATED_ONLY
+	Q2Prof_Mark("clinit");
 	CL_Init();
 #endif
+	Q2Prof_Mark("inited");
 
 	// Everythings up, let's add + cmds from command line.
 	if (!Cbuf_AddLateCommands())

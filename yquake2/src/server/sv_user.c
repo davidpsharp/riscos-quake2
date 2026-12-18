@@ -40,6 +40,9 @@ SV_BeginDemoserver(void)
 
 	Com_sprintf(name, sizeof(name), "demos/%s", sv.name);
 	sv.demofile_left = FS_FOpenFile(name, &sv.demofile, false);
+#ifdef __riscos__
+	sv_demo_signon = 32;
+#endif
 
 	if (!sv.demofile)
 	{

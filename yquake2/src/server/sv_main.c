@@ -421,7 +421,12 @@ SV_Frame(int usec)
 	}
 
 	/* move autonomous things around if enough time has passed */
+#ifdef __riscos__
+	if (!sv_timedemo->value && !(sv.state == ss_demo && sv_demo_signon > 0) &&
+		(svs.realtime < sv.time))
+#else
 	if (!sv_timedemo->value && (svs.realtime < sv.time))
+#endif
 	{
 		/* never let the time get too far off */
 		if (sv.time - svs.realtime > 100)

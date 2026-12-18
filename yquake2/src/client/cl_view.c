@@ -258,11 +258,13 @@ CL_PrepRefresh(void)
 	mapname[strlen(mapname) - 4] = 0; /* cut off ".bsp" */
 
 	/* register models, pics, and skins */
+	Q2Prof_Mark("map");
 	Com_Printf("Map: %s\r", mapname);
 	SCR_UpdateScreen();
 	R_BeginRegistration (mapname);
 
 	/* precache status bar pics */
+	Q2Prof_Mark("pics");
 	Com_Printf("pics\r");
 	SCR_UpdateScreen();
 	SCR_TouchPics();
@@ -272,6 +274,7 @@ CL_PrepRefresh(void)
 	num_cl_weaponmodels = 1;
 	strcpy(cl_weaponmodels[0], "weapon.md2");
 
+	Q2Prof_Mark("models");
 	Com_Printf("models\r");
 	SCR_UpdateScreen();
 
@@ -301,6 +304,7 @@ CL_PrepRefresh(void)
 		}
 	}
 
+	Q2Prof_Mark("images");
 	Com_Printf("images\r");
 	SCR_UpdateScreen();
 
@@ -309,6 +313,7 @@ CL_PrepRefresh(void)
 		cl.image_precache[i] = Draw_FindPic(cl.configstrings[CS_IMAGES + i]);
 	}
 
+	Q2Prof_Mark("clients");
 	Com_Printf("clients\r");
 	SCR_UpdateScreen();
 
@@ -323,6 +328,7 @@ CL_PrepRefresh(void)
 	CL_LoadClientinfo(&cl.baseclientinfo, "unnamed\\male/grunt");
 
 	/* set sky textures and speed */
+	Q2Prof_Mark("sky");
 	Com_Printf("sky\r");
 	SCR_UpdateScreen();
 	rotate = (float)strtod(cl.configstrings[CS_SKYROTATE], (char **)NULL);
@@ -331,6 +337,7 @@ CL_PrepRefresh(void)
 
 	Com_Printf("                                     \r");
 
+	Q2Prof_Mark("endreg");
 	/* the renderer can now free unneeded stuff */
 	R_EndRegistration();
 
@@ -339,6 +346,7 @@ CL_PrepRefresh(void)
 
 	SCR_UpdateScreen();
 	cl.refresh_prepped = true;
+	Q2Prof_Mark("ready");
 	cl.force_refdef = true; /* make sure we have a valid refdef */
 
 	/* start the cd track */

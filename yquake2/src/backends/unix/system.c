@@ -551,6 +551,9 @@ Sys_Mkdir(const char *path)
 		{
 			Com_Error(ERR_FATAL, "Couldn't create dir %s\n", path);
 		}
+#ifdef __riscos__
+		FS_ForgetDirs();
+#endif
 	}
 }
 

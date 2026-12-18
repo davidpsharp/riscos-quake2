@@ -540,7 +540,9 @@ CL_Precache_f(void)
 	{
 		unsigned map_checksum;    /* for detecting cheater maps */
 
+		Q2Prof_Mark("cmload");
 		CM_LoadMap(cl.configstrings[CS_MODELS + 1], true, &map_checksum);
+		Q2Prof_Mark("sounds");
 		CL_RegisterSounds();
 		CL_PrepRefresh();
 		return;

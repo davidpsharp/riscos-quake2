@@ -202,6 +202,11 @@ extern netadr_t master_adr[MAX_MASTERS];    /* address of the master server */
 
 extern server_static_t svs;                 /* persistant server info */
 extern server_t sv;                         /* local server */
+#ifdef __riscos__
+/* demo messages still to send without waiting for the next 100 ms frame:
+   the signon, up to its precache (sv_send.c) */
+extern int sv_demo_signon;
+#endif
 
 extern cvar_t *sv_paused;
 extern cvar_t *maxclients;

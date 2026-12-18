@@ -56,6 +56,9 @@ typedef struct
 	fsMode_t mode;
 	FILE *file;           /* Only one will be used. */
 	unzFile *zip;        /* (file or zip) */
+#ifdef __riscos__
+	struct fsPack_s *pack; /* the PAK the file is in, whose spare it may become */
+#endif
 } fsHandle_t;
 
 typedef struct fsLink_s
@@ -73,11 +76,16 @@ typedef struct
 	int offset;     /* Ignored in PK3 files. */
 } fsPackFile_t;
 
-typedef struct
+typedef struct fsPack_s
 {
 	char name[MAX_OSPATH];
 	int numFiles;
 	FILE *pak;
+#ifdef __riscos__
+	/* RISC OS: opening a file is slow (milliseconds on some file systems),
+	   so a closed file's handle on the PAK is kept for the next file in it */
+	FILE *spare;
+#endif
 	unzFile *pk3;
 	qboolean isProtectedPak;
 	fsPackFile_t *files;
@@ -357,6 +365,13 @@ FS_FCloseFile(fileHandle_t f)
 
 	if (handle->file)
 	{
+#ifdef __riscos__
+		if (handle->pack && !handle->pack->spare)
+		{
+			handle->pack->spare = handle->file;
+		}
+		else
+#endif
 		fclose(handle->file);
 	}
 	else if (handle->zip)
@@ -416,6 +431,98 @@ FS_PackQuickSearch(const fsPack_t *pak, const char *name)
 	return -1;
 }
 
+
+#ifdef __riscos__
+/*
+ * RISC OS: opening a file that isn't there costs about a millisecond (much
+ * more on a host or network file system), and a level's load asks for
+ * hundreds of them: each texture as .png, .tga and .jpg before the .wal,
+ * each from the loose folders before the pak. Nearly all are in folders
+ * (textures/..., models/..., sound/...) that exist only in the pak, so the
+ * folders found missing are remembered, and files in them aren't tried.
+ * Forgotten when the game makes a folder, the search path changes or a
+ * map starts, so a folder made meanwhile is seen at the next map.
+ */
+#include <ctype.h>
+#include <sys/stat.h>
+
+#define FS_MAX_DIRS 512
+
+static struct
+{
+	unsigned int hash;
+	qboolean exists;
+	char *path;
+} fs_dirs[FS_MAX_DIRS];
+static int fs_numdirs;
+
+void
+FS_ForgetDirs(void)
+{
+	int i;
+
+	for (i = 0; i < fs_numdirs; i++)
+	{
+		free(fs_dirs[i].path);
+	}
+
+	fs_numdirs = 0;
+}
+
+/* false if the folder that would hold the file (a full path) doesn't exist */
+static qboolean
+FS_DirMayHold(const char *file)
+{
+	const char *slash = strrchr(file, '/');
+	unsigned int hash = 5381;
+	struct stat sb;
+	size_t len, j;
+	char *dir;
+	int i;
+
+	if (!slash)
+	{
+		return true;
+	}
+
+	len = slash - file;
+
+	for (j = 0; j < len; j++)
+	{
+		hash = hash * 33 + (unsigned char)tolower((unsigned char)file[j]);
+	}
+
+	for (i = 0; i < fs_numdirs; i++)
+	{
+		if (fs_dirs[i].hash == hash && !Q_strncasecmp(fs_dirs[i].path, file, len) &&
+			fs_dirs[i].path[len] == 0)
+		{
+			return fs_dirs[i].exists;
+		}
+	}
+
+	dir = malloc(len + 1);
+
+	if (!dir)
+	{
+		return true;
+	}
+
+	memcpy(dir, file, len);
+	dir[len] = 0;
+
+	if (fs_numdirs == FS_MAX_DIRS)
+	{
+		FS_ForgetDirs();
+	}
+
+	fs_dirs[fs_numdirs].hash = hash;
+	fs_dirs[fs_numdirs].path = dir;
+	fs_dirs[fs_numdirs].exists = stat(dir, &sb) == 0 && S_ISDIR(sb.st_mode);
+
+	return fs_dirs[fs_numdirs++].exists;
+}
+#endif
 /*
  * Finds the file in the search path. Returns filesize and an open FILE *. Used
  * for streaming data out of either a pak file or a seperate file.
@@ -423,7 +530,10 @@ FS_PackQuickSearch(const fsPack_t *pak, const char *name)
 int
 FS_FOpenFile(const char *rawname, fileHandle_t *f, qboolean gamedir_only)
 {
-	char path[MAX_OSPATH], lwrName[MAX_OSPATH];
+	char path[MAX_OSPATH];
+#ifndef __riscos__
+	char lwrName[MAX_OSPATH];
+#endif
 	fsHandle_t *handle;
 	fsPack_t *pack;
 	fsSearchPath_t *search;
@@ -548,7 +658,21 @@ FS_FOpenFile(const char *rawname, fileHandle_t *f, qboolean gamedir_only)
 						file_from_protected_pak = true;
 					}
 
+#ifdef __riscos__
+					if (pack->spare)
+					{
+						handle->file = pack->spare;
+						pack->spare = NULL;
+					}
+					else
+					{
+						handle->file = Q_fopen(pack->name, "rb");
+					}
+
+					handle->pack = pack;
+#else
 					handle->file = Q_fopen(pack->name, "rb");
+#endif
 
 					if (handle->file)
 					{
@@ -593,6 +717,11 @@ FS_FOpenFile(const char *rawname, fileHandle_t *f, qboolean gamedir_only)
 			/* Search in a directory tree. */
 			Com_sprintf(path, sizeof(path), "%s/%s", search->path, handle->name);
 
+#ifdef __riscos__
+			/* not where the folder is missing; and RISC OS file systems
+			   ignore case, so no retry in lower case */
+			handle->file = FS_DirMayHold(path) ? Q_fopen(path, "rb") : NULL;
+#else
 			handle->file = Q_fopen(path, "rb");
 
 			if (!handle->file)
@@ -602,6 +731,7 @@ FS_FOpenFile(const char *rawname, fileHandle_t *f, qboolean gamedir_only)
 				Com_sprintf(path, sizeof(path), "%s/%s", search->path, lwrName);
 				handle->file = Q_fopen(path, "rb");
 			}
+#endif
 
 			if (handle->file)
 			{
@@ -845,6 +975,12 @@ FS_FreeSearchPaths(fsSearchPath_t *start, fsSearchPath_t *end)
 			if (cur->pack->pak)
 			{
 				fclose(cur->pack->pak);
+#ifdef __riscos__
+				if (cur->pack->spare)
+				{
+					fclose(cur->pack->spare);
+				}
+#endif
 			}
 
 			if (cur->pack->pk3)
@@ -1523,6 +1659,13 @@ FS_FileInGamedir(const char *file)
 
 		Com_sprintf(name, MAX_OSPATH, "%s/%s", path, file);
 
+#ifdef __riscos__
+		if (!FS_DirMayHold(name))
+		{
+			continue;
+		}
+#endif
+
 		if ((fd = Q_fopen(name, "rb")) != NULL)
 		{
 			fclose(fd);
@@ -1684,8 +1827,35 @@ FS_AddDirToSearchPath(char *dir, qboolean create)
 	// download.
 	for (i = 0; i < ARRLEN(fs_packtypes); i++)
 	{
+#ifdef __riscos__
+		/* RISC OS: a missing file's open is slow, and this would try
+		   pak0 to pak99 in each pack type: try only those listed */
+		strlist_t have;
+
+		Com_sprintf(path, sizeof(path), "%s/*.%s", dir, fs_packtypes[i].suffix);
+		have = FS_ListFiles(path, 0, 0);
+#endif
+
 		for (j = 0; j < MAX_PAKS; j++)
 		{
+#ifdef __riscos__
+			Com_sprintf(path, sizeof(path), "pak%d.%s", j, fs_packtypes[i].suffix);
+
+			for (k = 0; k < have.num; k++)
+			{
+				file = strrchr(have.data[k], '/');
+
+				if (!Q_strcasecmp(file ? file + 1 : have.data[k], path))
+				{
+					break;
+				}
+			}
+
+			if (k == have.num)
+			{
+				continue;
+			}
+#endif
 			Com_sprintf(path, sizeof(path), "%s/pak%d.%s", dir, j, fs_packtypes[i].suffix);
 
 			switch (fs_packtypes[i].format)
@@ -1722,6 +1892,9 @@ FS_AddDirToSearchPath(char *dir, qboolean create)
 			search->next = fs_searchPaths;
 			fs_searchPaths = search;
 		}
+#ifdef __riscos__
+		StrList_Free(&have);
+#endif
 	}
 
 	// All other pak files are added after the numbered paks.
@@ -1851,6 +2024,10 @@ FS_BuildGameSpecificSearchPath(const char *dir)
 	int i;
 	fsRawPath_t *search;
 	fsHandle_t *handle;
+
+#ifdef __riscos__
+	FS_ForgetDirs();
+#endif
 
 #ifndef DEDICATED_ONLY
 	// Write the config. Otherwise changes made by the

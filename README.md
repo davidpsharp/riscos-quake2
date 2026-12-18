@@ -39,6 +39,17 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
 - `src/client/vid/vid.c`: the renderers are linked in; OpenGL 1 with a GPU, else the software
   renderer (GL on riscos-mesa in software is about 20 times slower than it).
 - `src/common/frame.c`: the port's version in the log.
+- `src/common/filesystem.c`: fewer opens of files that aren't there, as each costs a millisecond
+  or more on RISC OS (much more on RoMac's host file system): folders found missing are
+  remembered (forgotten when the game makes one, or a map starts), names aren't retried in lower
+  case, only the numbered paks that are listed are opened, and a closed file's handle on a pak is
+  kept for the next file in it. A level's load went from 10.8 s to 1.1 s on RoMac.
+- `src/server/sv_send.c`, `sv_main.c`, `sv_user.c`: a demo's signon (up to its `precache`) is
+  sent as fast as frames go, not one message each 100 ms (0.5 s less black screen).
+- `src/client/cl_screen.c`: the loading plaque while the first demo loads (upstream shows nothing).
+- `src/backends/riscos/prof.c`: a sampling profiler (`riscos/prof.sh`); `Q2Prof_Mark()` marks
+  stages of a run (the load's are in `cl_view.c`, `cl_main.c`, `frame.c`, `sv_init.c`) so that
+  `riscos/profsym.py` can profile one stretch (`PROF_FROM`, `PROF_TO`).
 
 ## Running
 
@@ -61,13 +72,14 @@ id's logos) and made into `!Sprites`/`!Sprites22` by `riscos/tools/make_sprites.
 |---|---|---|
 | Pi 4, OpenGL 1 on the GPU (RISC3D, V3D) | 640x480 window | 256 |
 | Pi 4, OpenGL 1 on the GPU | 1280x800 full screen | 163 |
-| RoMac (M3 Pro), OpenGL 1 through RISC3D | 640x480 window | 294 |
-| RoMac, OpenGL 1 through RISC3D | 1280x800 full screen | about 210 |
+| RoMac (M3 Pro), OpenGL 1 through RISC3D | 640x480 window | 465-494 |
+| RoMac, OpenGL 1 through RISC3D | 1280x720 full screen | 277 |
 | Pi 4, software renderer | 640x480 window | 79 |
 | Pi 2, software renderer | 640x480 window | 22 |
 | Pi 4, OpenGL 1 on riscos-mesa in software | 640x480 | 4.3 |
 
-Full screen is a window over the desktop (Andy's SDL hint), not a mode change. GL1's
+The RoMac figures are 0.1.3's: the demo was also waiting on file opens while it played (they
+were 294 and about 210); the Pi's are 0.1.1's. Full screen is a window over the desktop (Andy's SDL hint), not a mode change. GL1's
 `gl1_tilerendering` is on by default on the Pi's V3D (lightmap copies, so texture updates don't
 wait for the GPU). The demo download was tested on RoMac and a Pi 3. Not done yet: USB pads
 (riscospads); Alt+Return (in the code, untried with a real keyboard).

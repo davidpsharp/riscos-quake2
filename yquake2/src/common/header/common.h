@@ -923,4 +923,13 @@ void StringList_Add(stringlist_t *sl, const char *s);
 #define StringList_Len(sl) (sl)->n
 #define StringList_Elem(sl, i) (sl)->lst[i]
 
+#ifdef __riscos__
+/* the sampling profiler (backends/riscos/prof.c): a mark among its samples */
+void Q2Prof_Mark(const char *tag);
+/* filesystem.c: forget which folders exist (one may have been made) */
+void FS_ForgetDirs(void);
+#else
+#define Q2Prof_Mark(tag)
+#endif
+
 #endif

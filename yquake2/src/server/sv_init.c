@@ -253,6 +253,10 @@ SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
 		Cvar_Set("paused", "0");
 	}
 
+	Q2Prof_Mark("spawn");
+#ifdef __riscos__
+	FS_ForgetDirs();
+#endif
 	Com_Printf("------- server initialization ------\n");
 	Com_DPrintf("SpawnServer: %s\n", server);
 

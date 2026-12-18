@@ -8,7 +8,7 @@
 #define RISCOS_H
 
 /* The port's version (riscos/package.sh and !Help read it) */
-#define RISCOS_PORT_VERSION "0.1.2"
+#define RISCOS_PORT_VERSION "0.1.3"
 #define RISCOS_PORT_DATE "18 Dec 2026"
 
 qboolean RISCOS_HasModule(const char *path);
