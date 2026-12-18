@@ -20,3 +20,14 @@
 2026-12-18 19:25 pi4-socrates soft-fs2-sdlgl [ref_soft]: 632 frames, 34.5 seconds: 18.3 fps (presents 3, GPU waits 0.3+0.0 ms)
 2026-12-18 19:26 pi4-socrates soft-win640-sdlgl [ref_soft]: 632 frames, 8.0 seconds: 79.1 fps (presents 3, GPU waits 0.3+0.0 ms)
 2026-12-18 19:26 pi4-socrates soft-fs1-640-hint [ref_soft]: 632 frames, 8.0 seconds: 79.3 fps (presents 3, GPU waits 0.3+0.0 ms)
+2026-12-18 19:29 pi2-pythagoras soft-win640 [ref_soft]: 632 frames, 34.1 seconds: 18.5 fps
+2026-12-18 19:29 pi2-pythagoras soft-win320 [ref_soft]: 632 frames, 16.8 seconds: 37.6 fps
+2026-12-18 19:30 pi2-pythagoras prof pi2soft [ref_soft]: 632 frames, 34.1 seconds: 18.5 fps
+2026-12-18 19:34 pi2-pythagoras soft-win640-fmt-inline [ref_soft]: 632 frames, 30.6 seconds: 20.6 fps
+2026-12-18 19:35 pi2-pythagoras prof pi2soft2 [ref_soft]: 632 frames, 30.4 seconds: 20.8 fps
+2026-12-18 19:37 pi2-pythagoras soft-win640-O3 [ref_soft]: 632 frames, 30.3 seconds: 20.9 fps
+2026-12-18 19:39 pi2-pythagoras soft-win640-direct [ref_soft]: 632 frames, 28.6 seconds: 22.1 fps
+2026-12-18 19:39 pi2-pythagoras soft-win320-direct [ref_soft]: 632 frames, 15.0 seconds: 42.3 fps
+2026-12-18 19:42 pi2-pythagoras soft-win640-sc8M [ref_soft]: 632 frames, 28.1 seconds: 22.5 fps
+2026-12-18 19:43 pi2-pythagoras soft-win640-direct2 [ref_soft]: 632 frames, 28.7 seconds: 22.1 fps
+2026-12-18 19:44 pi2-pythagoras soft-win640-O2final [ref_soft]: 632 frames, 28.9 seconds: 21.9 fps

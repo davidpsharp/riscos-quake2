@@ -47,6 +47,24 @@ static int	vid_zminu, vid_zminv, vid_zmaxu, vid_zmaxv;
 static qboolean IsHighDPIaware = false;
 static qboolean texture_high_color = false;
 
+/* The texture's pixel format, and where blue and red go in a palette entry.
+   RISC OS: the screen's own (0x00BBGGRR, SDL's XBGR8888), so that SDL copies
+   the texture to the window as it is; in ARGB8888 it converted every pixel
+   of every frame (about 15% of a Pi 2's time). */
+#ifdef __riscos__
+#define SW_TEXTURE_FORMAT SDL_PIXELFORMAT_XBGR8888
+#define SW_PAL_R 0
+#define SW_PAL_B 2
+#elif SDL_BYTEORDER == SDL_BIG_ENDIAN
+#define SW_TEXTURE_FORMAT SDL_PIXELFORMAT_BGRA8888
+#define SW_PAL_R 2
+#define SW_PAL_B 0
+#else
+#define SW_TEXTURE_FORMAT SDL_PIXELFORMAT_ARGB8888
+#define SW_PAL_R 2
+#define SW_PAL_B 0
+#endif
+
 // last position  on map
 static vec3_t	lastvieworg;
 static vec3_t	lastviewangles;
@@ -1616,13 +1634,13 @@ R_GammaCorrectAndSetPalette( const unsigned char *palette )
 	// Replace palette
 	for ( i = 0; i < 256; i++ )
 	{
-		if (sw_state.currentpalette[i * 4 + 0] != sw_state.gammatable[palette[i * 4 + 2]] ||
+		if (sw_state.currentpalette[i * 4 + SW_PAL_B] != sw_state.gammatable[palette[i * 4 + 2]] ||
 			sw_state.currentpalette[i * 4 + 1] != sw_state.gammatable[palette[i * 4 + 1]] ||
-			sw_state.currentpalette[i * 4 + 2] != sw_state.gammatable[palette[i * 4 + 0]])
+			sw_state.currentpalette[i * 4 + SW_PAL_R] != sw_state.gammatable[palette[i * 4 + 0]])
 		{
-			sw_state.currentpalette[i * 4 + 0] = sw_state.gammatable[palette[i * 4 + 2]]; // blue
+			sw_state.currentpalette[i * 4 + SW_PAL_B] = sw_state.gammatable[palette[i * 4 + 2]]; // blue
 			sw_state.currentpalette[i * 4 + 1] = sw_state.gammatable[palette[i * 4 + 1]]; // green
-			sw_state.currentpalette[i * 4 + 2] = sw_state.gammatable[palette[i * 4 + 0]]; // red
+			sw_state.currentpalette[i * 4 + SW_PAL_R] = sw_state.gammatable[palette[i * 4 + 0]]; // red
 
 			sw_state.currentpalette[i * 4 + 3] = 255; // alpha
 			palette_changed = true;
@@ -1783,6 +1801,88 @@ static SDL_Window	*window = NULL;
 static SDL_Texture	*texture = NULL;
 static SDL_Renderer	*renderer = NULL;
 
+#ifdef __riscos__
+/* RISC OS port: when the window is the frame's size (a desktop window, or a
+   mode change), draw straight into SDL's window surface rather than a
+   texture that a renderer then copies to it, and show only the rows that
+   changed. That saves a copy of every frame (8% of a Pi 2's time). Other
+   sizes (full screen on the desktop, scaled) use the renderer as before. */
+static SDL_Surface	*riscos_surface = NULL;
+
+static qboolean
+RE_LockPixels(const SDL_Rect *rect, Uint32 **pixels, int *pitch)
+{
+	if (riscos_surface)
+	{
+		if (SDL_MUSTLOCK(riscos_surface) && SDL_LockSurface(riscos_surface))
+		{
+			return false;
+		}
+
+		*pitch = riscos_surface->pitch;
+		*pixels = (Uint32 *)((byte *)riscos_surface->pixels +
+			(rect ? rect->y * riscos_surface->pitch + rect->x * 4 : 0));
+		return true;
+	}
+
+	return SDL_LockTexture(texture, rect, (void**)pixels, pitch) == 0;
+}
+
+static void
+RE_UnlockPixels(void)
+{
+	if (riscos_surface)
+	{
+		if (SDL_MUSTLOCK(riscos_surface))
+		{
+			SDL_UnlockSurface(riscos_surface);
+		}
+	}
+	else
+	{
+		#ifdef __riscos__
+		RE_UnlockPixels();
+		#else
+		SDL_UnlockTexture(texture);
+		#endif
+	}
+}
+
+/* The window surface, if it can be drawn into straight */
+static SDL_Surface *
+RE_RISCOS_DirectSurface(SDL_Window *win, int width, int height)
+{
+	SDL_Surface *surface;
+	int w, h;
+
+	SDL_GetWindowSize(win, &w, &h);
+
+	if (w != width || h != height || ri.Cvar_Get("sw_riscos_direct", "1", 0)->value == 0)
+	{
+		return NULL;
+	}
+
+	surface = SDL_GetWindowSurface(win);
+
+	if (!surface)
+	{
+		return NULL;
+	}
+
+	if (surface->w != width || surface->h != height ||
+		surface->format->BytesPerPixel != 4 ||
+		surface->format->format != SW_TEXTURE_FORMAT)
+	{
+		Com_Printf("Window surface %dx%d %s: through a renderer instead\n",
+			surface->w, surface->h, SDL_GetPixelFormatName(surface->format->format));
+		SDL_DestroyWindowSurface(win);
+		return NULL;
+	}
+
+	return surface;
+}
+#endif
+
 /*
 ============
 RE_SetSky
@@ -1885,7 +1985,9 @@ RE_Draw_StretchRawColor(int x, int y, int w, int h, int cols, int rows,
 	}
 
 	/* Full screen update should be faster */
-#ifdef USE_SDL3
+#ifdef __riscos__
+	if (!RE_LockPixels(NULL, &pixels, &pitch))
+#elif defined(USE_SDL3)
 	if (!SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
 #else
 	if (SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
@@ -1897,7 +1999,11 @@ RE_Draw_StretchRawColor(int x, int y, int w, int h, int cols, int rows,
 
 	if ((pitch / sizeof(Uint32)) != vid_buffer_width)
 	{
+		#ifdef __riscos__
+		RE_UnlockPixels();
+		#else
 		SDL_UnlockTexture(texture);
+		#endif
 		Com_Printf("Different pitch in texture %d != %d\n",
 			pitch, vid_buffer_width);
 		return;
@@ -1912,15 +2018,19 @@ RE_Draw_StretchRawColor(int x, int y, int w, int h, int cols, int rows,
 		((byte*)pixels)[i * 4 + 2] = data[i * 4 + 1]; /* Green */
 		((byte*)pixels)[i * 4 + 3] = data[i * 4 + 2]; /* Blue */
 #else
-		/* SDL_PIXELFORMAT_ARGB8888 */
-		((byte*)pixels)[i * 4 + 0] = data[i * 4 + 2]; /* Blue */
+		/* SW_TEXTURE_FORMAT: ARGB8888 (XBGR8888 on RISC OS) */
+		((byte*)pixels)[i * 4 + SW_PAL_B] = data[i * 4 + 2]; /* Blue */
 		((byte*)pixels)[i * 4 + 1] = data[i * 4 + 1]; /* Green */
-		((byte*)pixels)[i * 4 + 2] = data[i * 4 + 0]; /* Red */
+		((byte*)pixels)[i * 4 + SW_PAL_R] = data[i * 4 + 0]; /* Red */
 		((byte*)pixels)[i * 4 + 3] = 255;
 #endif
 	}
 
+	#ifdef __riscos__
+	RE_UnlockPixels();
+	#else
 	SDL_UnlockTexture(texture);
+	#endif
 
 	texture_high_color = true;
 }
@@ -2015,6 +2125,23 @@ RE_InitContext(void *win)
 	snprintf(title, sizeof(title), "Yamagi Quake II %s - Soft Render", YQ2VERSION);
 	SDL_SetWindowTitle(window, title);
 
+#ifdef __riscos__
+	riscos_surface = RE_RISCOS_DirectSurface(window, vid.width, vid.height);
+
+	if (riscos_surface)
+	{
+		Com_Printf("Drawing straight into the window (%dx%d %s)\n", vid.width, vid.height,
+			SDL_GetPixelFormatName(riscos_surface->format->format));
+		vid_buffer_height = vid.height;
+		vid_buffer_width = vid.width;
+		memset(riscos_surface->pixels, 0, riscos_surface->pitch * riscos_surface->h);
+		SDL_UpdateWindowSurface(window);
+		R_InitGraphics(vid_buffer_width, vid_buffer_height);
+		SWimp_CreateRender(vid_buffer_width, vid_buffer_height);
+		return true;
+	}
+#endif
+
 	if (r_vsync->value)
 	{
 #ifdef USE_SDL3
@@ -2081,12 +2208,11 @@ RE_InitContext(void *win)
 	}
 
 	/* just buffer for 8bit -> 32bit covert and render */
-	texture = SDL_CreateTexture(renderer,
-#if SDL_BYTEORDER == SDL_BIG_ENDIAN
-				    SDL_PIXELFORMAT_BGRA8888,
-#else
-				    SDL_PIXELFORMAT_ARGB8888,
+#ifdef __riscos__
+	Com_Printf("Window pixel format: %s\n", SDL_GetPixelFormatName(SDL_GetWindowPixelFormat(window)));
 #endif
+	texture = SDL_CreateTexture(renderer,
+				    SW_TEXTURE_FORMAT,
 				    SDL_TEXTUREACCESS_STREAMING,
 				    vid_buffer_width, vid_buffer_height);
 
@@ -2107,6 +2233,13 @@ RE_InitContext(void *win)
  */
 void RE_GetDrawableSize(int* width, int* height)
 {
+#ifdef __riscos__
+	if (riscos_surface)
+	{
+		SDL_GetWindowSize(window, width, height);
+		return;
+	}
+#endif
 #ifdef USE_SDL3
 	SDL_GetCurrentRenderOutputSize(renderer, width, height);
 #else
@@ -2229,6 +2362,13 @@ RE_ShutdownContext(void)
 		SDL_DestroyRenderer(renderer);
 	}
 	renderer = NULL;
+#ifdef __riscos__
+	if (riscos_surface && window)
+	{
+		SDL_DestroyWindowSurface(window);
+	}
+	riscos_surface = NULL;
+#endif
 }
 
 /*
@@ -2339,7 +2479,9 @@ RE_CleanFrame(void)
 	memset(swap_buffers, 0,
 		vid_buffer_height * vid_buffer_width * sizeof(pixel_t) * 2);
 
-#ifdef USE_SDL3
+#ifdef __riscos__
+	if (!RE_LockPixels(NULL, &pixels, &pitch))
+#elif defined(USE_SDL3)
 	if (!SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
 #else
 	if (SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
@@ -2351,7 +2493,11 @@ RE_CleanFrame(void)
 
 	// only cleanup texture without flush texture to screen
 	memset(pixels, 0, pitch * vid_buffer_height);
+	#ifdef __riscos__
+	RE_UnlockPixels();
+	#else
 	SDL_UnlockTexture(texture);
+	#endif
 
 	// All changes flushed
 	VID_NoDamageBuffer();
@@ -2395,7 +2541,9 @@ RE_FlushFrame(int vmin, int vmax)
 		rect.w = vid_buffer_width;
 		rect.h = vmax - vmin;
 
-#ifdef USE_SDL3
+#ifdef __riscos__
+		if (!RE_LockPixels(&rect, &pixels, &pitch))
+#elif defined(USE_SDL3)
 		if (!SDL_LockTexture(texture, &rect, (void**)&pixels, &pitch))
 #else
 		if (SDL_LockTexture(texture, &rect, (void**)&pixels, &pitch))
@@ -2407,9 +2555,29 @@ RE_FlushFrame(int vmin, int vmax)
 
 		RE_CopyFrame(pixels, pitch / sizeof(Uint32), &rect);
 
+		#ifdef __riscos__
+		RE_UnlockPixels();
+		#else
 		SDL_UnlockTexture(texture);
+		#endif
 	}
 
+#ifdef __riscos__
+	if (riscos_surface)
+	{
+		/* only the rows that changed (all of them for a high colour frame) */
+		if (texture_high_color)
+		{
+			SDL_UpdateWindowSurface(window);
+		}
+		else
+		{
+			SDL_UpdateWindowSurfaceRects(window, &rect, 1);
+		}
+	}
+	else
+#endif
+	{
 #ifdef USE_SDL3
 	SDL_RenderTexture(renderer, texture, NULL, NULL);
 #else
@@ -2417,6 +2585,7 @@ RE_FlushFrame(int vmin, int vmax)
 #endif
 
 	SDL_RenderPresent(renderer);
+	}
 
 	// replace use next buffer
 	swap_current ++;

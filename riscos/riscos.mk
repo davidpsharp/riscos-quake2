@@ -89,3 +89,10 @@ $(BINDIR)/quake2-riscos : CFLAGS += -Wno-unused-result
 $(BINDIR)/quake2-riscos : $(CLIENT_OBJS) $(MODULE_OBJS)
 	@echo "===> LD $@"
 	${Q}$(CC) $(LDFLAGS) $(CLIENT_OBJS) $(MODULE_OBJS) $(RISCOS_LIBS) -o $@
+
+# Upstream's Makefile reads every module's header dependencies but the software
+# renderer's: without this, a changed header leaves its objects stale.
+-include $(REFSOFT_DEPS)
+
+# SOFT_CFLAGS: extra flags for the software renderer's objects (experiments)
+$(REFSOFT_OBJS) : CFLAGS += $(SOFT_CFLAGS)

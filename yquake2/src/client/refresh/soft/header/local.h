@@ -594,7 +594,26 @@ image_t	*R_FindImage(const char *name, imagetype_t type);
 byte	*Get_BestImageSize(const image_t *image, int *req_width, int *req_height);
 void	R_FreeUnusedImages(void);
 qboolean R_ImageHasFreeSpace(void);
+#ifdef __riscos__
+/* RISC OS port: the common case (white light: one colormap lookup) inline,
+   as it's called for every texel lit; coloured light in sw_image.c. */
+pixel_t	R_ApplyLightColor(pixel_t pix, const light3_t light);
+
+static inline pixel_t
+R_ApplyLight(pixel_t pix, const light3_t light)
+{
+	int l = light[0] & LIGHTMASK;
+
+	if (l == (light[1] & LIGHTMASK) && l == (light[2] & LIGHTMASK))
+	{
+		return vid_colormap[pix + l];
+	}
+
+	return R_ApplyLightColor(pix, light);
+}
+#else
 pixel_t	R_ApplyLight(pixel_t pix, const light3_t light);
+#endif
 void	R_Convert32To8bit(const unsigned char* pic_in, pixel_t* pic_out, size_t size, qboolean transparent);
 
 void R_InitSkyBox(model_t *loadmodel);

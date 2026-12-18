@@ -451,7 +451,11 @@ R_LoadPic(const char *name, const byte *pic, int width, int realwidth, int heigh
  * TODO: -22% fps lost
  */
 pixel_t
+#ifdef __riscos__
+R_ApplyLightColor(pixel_t pix, const light3_t light)
+#else
 R_ApplyLight(pixel_t pix, const light3_t light)
+#endif
 {
 	light3_t light_masked;
 	pixel_t i_r, i_g, i_b;
