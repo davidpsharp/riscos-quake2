@@ -1,7 +1,7 @@
 Yamagi Quake II for RISC OS
 ===========================
 
-Version 0.1.1 (18 Dec 2026), a test build. Ported by David Sharp.
+Version 0.1.2 (18 Dec 2026), a test build. Ported by David Sharp.
 
 Yamagi Quake II is an enhanced version of id Software's Quake II engine
 (https://www.yamagi.org/quake2/). This is its RISC OS port, for RISC OS 5 on

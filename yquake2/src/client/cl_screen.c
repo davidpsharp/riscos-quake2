@@ -585,6 +585,31 @@ SCR_BeginLoadingPlaque(void)
 
 	OGG_Stop();
 
+#ifdef __riscos__
+	/* RISC OS: at start-up the screen is off (CL_Init) until the first map, the
+	   attract demo, has loaded, and no plaque is shown: a second on a PC, several
+	   seconds of black window on a Pi. Show the loading plaque over black then. */
+	{
+		static qboolean shown_at_start = false;
+
+		if (cls.disable_screen && !shown_at_start && cls.state == ca_disconnected)
+		{
+			float off = cls.disable_screen;
+			int k;
+
+			shown_at_start = true;
+			cls.disable_screen = 0;
+			for (k = 0; k < 2; k++)	/* twice, in case the driver shows a frame a swap late */
+			{
+				scr_draw_loading = 2;
+				SCR_UpdateScreen();
+			}
+			scr_draw_loading = false;
+			cls.disable_screen = off;
+		}
+	}
+#endif
+
 	if (cls.disable_screen)
 	{
 		return;
