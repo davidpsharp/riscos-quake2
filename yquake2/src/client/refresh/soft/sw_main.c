@@ -52,9 +52,13 @@ static qboolean texture_high_color = false;
    the texture to the window as it is; in ARGB8888 it converted every pixel
    of every frame (about 15% of a Pi 2's time). */
 #ifdef __riscos__
-#define SW_TEXTURE_FORMAT SDL_PIXELFORMAT_XBGR8888
-#define SW_PAL_R 0
-#define SW_PAL_B 2
+/* the screen's format on a 32 bpp desktop, else ARGB8888 as elsewhere (an
+   XBGR8888 texture on a 16 bpp desktop hung SDL's software renderer) */
+static Uint32 sw_texture_format = SDL_PIXELFORMAT_ARGB8888;
+static int sw_pal_r = 2, sw_pal_b = 0;
+#define SW_TEXTURE_FORMAT sw_texture_format
+#define SW_PAL_R sw_pal_r
+#define SW_PAL_B sw_pal_b
 #elif SDL_BYTEORDER == SDL_BIG_ENDIAN
 #define SW_TEXTURE_FORMAT SDL_PIXELFORMAT_BGRA8888
 #define SW_PAL_R 2
@@ -1840,11 +1844,7 @@ RE_UnlockPixels(void)
 	}
 	else
 	{
-		#ifdef __riscos__
-		RE_UnlockPixels();
-		#else
 		SDL_UnlockTexture(texture);
-		#endif
 	}
 }
 
@@ -1859,6 +1859,15 @@ RE_RISCOS_DirectSurface(SDL_Window *win, int width, int height)
 
 	if (w != width || h != height || ri.Cvar_Get("sw_riscos_direct", "1", 0)->value == 0)
 	{
+		return NULL;
+	}
+
+	/* Check the format before taking the surface: a renderer made after
+	   SDL_DestroyWindowSurface hung (a 16 bpp desktop, Pi 4) */
+	if (SDL_GetWindowPixelFormat(win) != SW_TEXTURE_FORMAT)
+	{
+		Com_Printf("Window pixel format %s: through a renderer\n",
+			SDL_GetPixelFormatName(SDL_GetWindowPixelFormat(win)));
 		return NULL;
 	}
 
@@ -2126,6 +2135,22 @@ RE_InitContext(void *win)
 	SDL_SetWindowTitle(window, title);
 
 #ifdef __riscos__
+	if (SDL_GetWindowPixelFormat(window) == SDL_PIXELFORMAT_XBGR8888)
+	{
+		sw_texture_format = SDL_PIXELFORMAT_XBGR8888;
+		sw_pal_r = 0;
+		sw_pal_b = 2;
+	}
+	else
+	{
+		sw_texture_format = SDL_PIXELFORMAT_ARGB8888;
+		sw_pal_r = 2;
+		sw_pal_b = 0;
+	}
+
+	/* the palette's byte order may have changed: make it again */
+	memset(sw_state.currentpalette, 0, sizeof(sw_state.currentpalette));
+
 	riscos_surface = RE_RISCOS_DirectSurface(window, vid.width, vid.height);
 
 	if (riscos_surface)
