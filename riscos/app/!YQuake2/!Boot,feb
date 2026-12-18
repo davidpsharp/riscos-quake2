@@ -1,0 +1,4 @@
+| !Boot for Yamagi Quake II: the icon, when the Filer first sees the application
+| RISC OS port, copyright David Sharp 2026
+Set YQuake2$Dir <Obey$Dir>
+IfThere <YQuake2$Dir>.!Sprites Then IconSprites <YQuake2$Dir>.!Sprites

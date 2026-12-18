@@ -1,0 +1,37 @@
+| !Run for Yamagi Quake II on RISC OS
+| RISC OS port, copyright David Sharp 2026
+| The game data goes beside !RunImage: baseq2 (Quake II, or the free demo's pak0.pak).
+| Settings and saves go there too (-portable).
+Set YQuake2$Dir <Obey$Dir>
+IfThere <YQuake2$Dir>.!Sprites Then IconSprites <YQuake2$Dir>.!Sprites
+
+| --- Runtime support ----
+RMEnsure SharedUnixLibrary 1.16 IfThere System:Modules.SharedULib Then RMLoad System:Modules.SharedULib
+RMEnsure SharedUnixLibrary 1.16 Error Yamagi Quake II needs SharedUnixLibrary 1.16 or later (from PackMan)
+RMEnsure ARMEABISupport 1.03 IfThere System:Modules.ARMEABISupport Then RMLoad System:Modules.ARMEABISupport
+RMEnsure ARMEABISupport 1.03 Error Yamagi Quake II needs ARMEABISupport 1.03 or later (from PackMan)
+RMEnsure PThreadTicker 0.03 RMLoad <YQuake2$Dir>.PThrTicker
+
+| --- OpenGL and SDL: !RunImage is an ELF program that loads SDL 2 and riscos-mesa's
+| libraries (OpenGL, EGL, GLU, the Pi 4 GPU library) from !MesaLibs, through
+| !SharedLibs' ld-riscos/so/2, so a newer !MesaLibs needs no new game.
+If "<SharedLibs$Dir>"="" Then IfThere Boot:Resources.!SharedLibs.!Boot Then Run Boot:Resources.!SharedLibs.!Boot
+If "<MesaLibs$Dir>"="" Then IfThere Boot:Resources.!MesaLibs.!Boot Then Run Boot:Resources.!MesaLibs.!Boot
+If "<MesaLibs$Dir>"="" Then Error Yamagi Quake II needs !MesaLibs (riscos-mesa 20.3.5-28 or later, from PackMan) in !Boot.Resources
+Set YQuake2$SO2 0
+IfThere SharedLibs:lib.ld-riscos-eabihf/so Then Set YQuake2$SO2 1
+If <YQuake2$SO2>=0 Then Error Yamagi Quake II needs !SharedLibs (from PackMan) in !Boot.Resources, then a restart
+Unset YQuake2$SO2
+Set YQuake2$LD$Env "LD_LIBRARY_PATH=/MesaLibs:"
+
+| --- Sound: SharedSoundBuffer if it's in !System, else DigitalRenderer.
+RMEnsure StreamManager 0.03 IfThere System:Modules.StreamMan Then RMLoad System:Modules.StreamMan
+RMEnsure SharedSoundBuffer 0.07 IfThere System:Modules.SSBuffer Then RMLoad System:Modules.SSBuffer
+RMEnsure DigitalRenderer 0.55 IfThere System:Modules.DRenderer Then RMLoad System:Modules.DRenderer
+RMEnsure VideoOverlay 0.00 IfThere System:Modules.VideoOverlay Then RMLoad System:Modules.VideoOverlay
+
+Dir <YQuake2$Dir>
+| The heap is a dynamic area, so the slot only holds the program: its code and
+| zero-initialised data (about 46 MB), all of which an ELF program's slot must hold.
+WimpSlot -min 48000K -max 48000K
+Run <YQuake2$Dir>.!RunImage -portable -datadir . %*0 >/<YQuake2$Dir>/stdout 2>/<YQuake2$Dir>/stderr

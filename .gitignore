@@ -1,0 +1,5 @@
+yquake2/build/
+yquake2/release/
+build/
+.DS_Store
+data/
