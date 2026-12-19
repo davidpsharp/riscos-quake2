@@ -592,7 +592,10 @@ SCR_BeginLoadingPlaque(void)
 	{
 		static qboolean shown_at_start = false;
 
-		if (cls.disable_screen && !shown_at_start && cls.state == ca_disconnected)
+		/* not with the software renderer: drawing this early crashed its
+		   window drawing (in SpriteExtend, a Pi 3), so it keeps the black */
+		if (cls.disable_screen && !shown_at_start && cls.state == ca_disconnected &&
+			strcmp(Cvar_VariableString("vid_renderer"), "soft") != 0)
 		{
 			float off = cls.disable_screen;
 			int k;

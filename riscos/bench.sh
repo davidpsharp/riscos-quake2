@@ -36,6 +36,8 @@ while [ $k -le $LOOPS ]; do
   k=$((k+1))
 done
 $RO -t $T rm "$APP.baseq2.config/cfg" >/dev/null 2>&1 || true
+# 0.1.4 on: the settings are in Choices (Remove: no error if it isn't there)
+$RO -t $T cmd 'Remove <Choices$Write>.YQuake2.baseq2.config/cfg' >/dev/null 2>&1 || true
 $RO -t $T rm "$APP.stdout" >/dev/null 2>&1 || true
 # V3DRender's counters (Pi 4 GPU): how many frames reached the screen (PRESENT), and time
 # spent waiting for the GPU, over the whole run (start-up included)

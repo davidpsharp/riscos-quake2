@@ -418,7 +418,12 @@ R_RegisterVariables (void)
 	sw_partialrefresh = ri.Cvar_Get("sw_partialrefresh", "1", CVAR_ARCHIVE);
 #endif
 
+#ifdef __riscos__
+	/* a 640x480 window, as the OpenGL renderer's default (upstream: 320x240) */
+	r_mode = ri.Cvar_Get( "r_mode", "4", CVAR_ARCHIVE );
+#else
 	r_mode = ri.Cvar_Get( "r_mode", "0", CVAR_ARCHIVE );
+#endif
 
 	r_lefthand = ri.Cvar_Get( "hand", "0", CVAR_USERINFO | CVAR_ARCHIVE );
 	r_gunfov = ri.Cvar_Get( "r_gunfov", "80", CVAR_ARCHIVE );

@@ -211,6 +211,10 @@ Qcommon_Mainloop(void)
 		Sys_Nanosleep(850000);
 #endif
 
+#ifdef __riscos__
+		RISCOS_DiscKeepAwake();
+#endif
+
 		newtime = Sys_Microseconds();
 
 		// Save global time for network- and input code.
@@ -426,6 +430,12 @@ Qcommon_Init(int argc, char **argv)
 			Cbuf_AddText("dedicated_start\n");
 		}
 
+#ifdef __riscos__
+		/* the attract demo starts in the first frame (as "+d1" would), not
+		   here before the main loop: loading it here crashed the software
+		   renderer's window drawing (in SpriteExtend, a Pi 3) */
+		if (dedicated->value)
+#endif
 		Cbuf_Execute();
 	}
 #ifndef DEDICATED_ONLY

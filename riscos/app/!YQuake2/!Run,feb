@@ -1,7 +1,7 @@
 | !Run for Yamagi Quake II on RISC OS
 | RISC OS port, copyright David Sharp 2026
 | The game data goes beside !RunImage: baseq2 (Quake II, or the free demo's pak0.pak).
-| Settings and saves go there too (-portable).
+| Settings, saves, screenshots and the log go in <Choices$Write>.YQuake2.baseq2.
 Set YQuake2$Dir <Obey$Dir>
 IfThere <YQuake2$Dir>.!Sprites Then IconSprites <YQuake2$Dir>.!Sprites
 
@@ -30,13 +30,26 @@ RMEnsure SharedSoundBuffer 0.07 IfThere System:Modules.SSBuffer Then RMLoad Syst
 RMEnsure DigitalRenderer 0.55 IfThere System:Modules.DRenderer Then RMLoad System:Modules.DRenderer
 RMEnsure VideoOverlay 0.00 IfThere System:Modules.VideoOverlay Then RMLoad System:Modules.VideoOverlay
 
+| --- Settings and saves: in Choices (the app's own baseq2 before 0.1.4: copied once)
+Set YQuake2$Home <YQuake2$Dir>
+If "<Choices$Write>"<>"" Then Set YQuake2$Home <Choices$Write>.YQuake2
+Set YQuake2$Old 0
+IfThere <YQuake2$Dir>.baseq2.config/cfg Then Set YQuake2$Old 1
+IfThere <YQuake2$Home>.baseq2 Then Set YQuake2$Old 0
+If "<YQuake2$Home>"="<YQuake2$Dir>" Then Set YQuake2$Old 0
+If <YQuake2$Old>=1 Then CDir <YQuake2$Home>
+If <YQuake2$Old>=1 Then CDir <YQuake2$Home>.baseq2
+If <YQuake2$Old>=1 Then Copy <YQuake2$Dir>.baseq2.config/cfg <YQuake2$Home>.baseq2.config/cfg ~C~V~D~QF
+If <YQuake2$Old>=1 Then IfThere <YQuake2$Dir>.baseq2.save Then Copy <YQuake2$Dir>.baseq2.save <YQuake2$Home>.baseq2.save R~C~V~D~QF
+Unset YQuake2$Old
+
 Set YQuake2$Data 0
 IfThere <YQuake2$Dir>.baseq2.pak0/pak Then Set YQuake2$Data 1
 Dir <YQuake2$Dir>
 | The heap is a dynamic area, so the slot only holds the program: its code and
 | zero-initialised data (about 46 MB), all of which an ELF program's slot must hold.
 If <YQuake2$Data>=1 Then WimpSlot -min 48000K -max 48000K
-If <YQuake2$Data>=1 Then Run <YQuake2$Dir>.!RunImage -portable -datadir . %*0 >/<YQuake2$Dir>/stdout 2>/<YQuake2$Dir>/stderr
+If <YQuake2$Data>=1 Then Run <YQuake2$Dir>.!RunImage -datadir . %*0 >/<YQuake2$Dir>/stdout 2>/<YQuake2$Dir>/stderr
 | No game data: the launcher offers to download the free demo, then starts
 | the game through this file again. (Last, so nothing here runs after it.)
 If <YQuake2$Data>=0 Then WimpSlot -min 6144K -max 6144K

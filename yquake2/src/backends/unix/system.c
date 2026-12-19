@@ -47,6 +47,9 @@
 
 #include "../../common/header/common.h"
 #ifdef __riscos__
+#include <unixlib/local.h>
+#endif
+#ifdef __riscos__
 #include "../riscos/header/riscos.h"
 #endif
 #include "../../common/header/glob.h"
@@ -593,6 +596,25 @@ char *
 Sys_GetHomeDir()
 {
 	static char dir[MAX_OSPATH];
+
+#ifdef __riscos__
+	/* RISC OS: settings, saves, screenshots and the log go in
+	   <Choices$Write>.YQuake2 (!Run sets YQuake2$Home to it, or to the
+	   app if there's no Choices$Write), in Unix form for UnixLib */
+	if (!dir[0])
+	{
+		const char *home = getenv("YQuake2$Home");
+		char unixhome[MAX_OSPATH];
+
+		if (!home || !home[0] ||
+			!__unixify_std(home, unixhome, sizeof(unixhome), __RISCOSIFY_FILETYPE_NOTFOUND))
+		{
+			return NULL;
+		}
+
+		Com_sprintf(dir, MAX_OSPATH, "%s/", unixhome);
+	}
+#endif
 
 	if (!dir[0])
 	{

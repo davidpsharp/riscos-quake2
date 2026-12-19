@@ -32,7 +32,12 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
   `calloc` blocks in place of `mmap`), `time.c` (a microsecond clock from HAL counter 0;
   UnixLib's counts centiseconds), `gpu.c` (whether RISC3D has a GPU driver), `crash.c` (registers
   on a crash).
-- `src/backends/unix/system.c`: the game and renderers from `modules.c`; the clock.
+- `src/backends/unix/system.c`: the game and renderers from `modules.c`; the clock; the home
+  folder from `YQuake2$Home` (Choices).
+- `src/backends/riscos/disc.c`: keeps a Pi's SD card awake (it dozes after about a second idle,
+  and the next read then costs 80-350 ms, a hitch whenever a sound or model loads in play): every
+  0.5 s it reads 512 bytes somewhere in `pak0.pak`. `*Set YQuake2$DiscAwake 0` turns it off.
+  From riscos-openq4.
 - `src/backends/unix/signalhandler.c`: `crash.c`'s handler in place of upstream's.
 - `src/backends/unix/network.c`: no `if_nametoindex` in UnixLib.
 - `src/backends/generic/misc.c`: the binary's directory is the current one (`!Run` sets it).
@@ -46,7 +51,11 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
   kept for the next file in it. A level's load went from 10.8 s to 1.1 s on RoMac.
 - `src/server/sv_send.c`, `sv_main.c`, `sv_user.c`: a demo's signon (up to its `precache`) is
   sent as fast as frames go, not one message each 100 ms (0.5 s less black screen).
-- `src/client/cl_screen.c`: the loading plaque while the first demo loads (upstream shows nothing).
+- `src/client/cl_screen.c`: the loading plaque while the first demo loads (upstream shows nothing),
+  not with the software renderer.
+- `src/common/frame.c`: the attract demo starts in the first frame, not before the main loop
+  (with the software renderer, drawing or loading a map that early crashed in SpriteExtend: Pi 3).
+- `src/client/refresh/soft/sw_main.c`: a 640x480 window by default, as OpenGL's (upstream 320x240).
 - `src/backends/riscos/prof.c`: a sampling profiler (`riscos/prof.sh`); `Q2Prof_Mark()` marks
   stages of a run (the load's are in `cl_view.c`, `cl_main.c`, `frame.c`, `sv_init.c`) so that
   `riscos/profsym.py` can profile one stretch (`PROF_FROM`, `PROF_TO`).
@@ -59,7 +68,8 @@ launcher (`riscos/launcher`, adapted from riscos-quake3's): it downloads id's de
 licence, and only if it's accepted unpacks `Install/Data/baseq2` (`pak0.pak`, checked, and the
 player skins) into `!YQuake2.baseq2`, then starts the game. Dropping the installer on its icon
 skips the download. For the full game, put its `baseq2` files in `!YQuake2.baseq2`. Settings,
-saves and the log go there too (`-portable`). Needs !MesaLibs (20.3.5-28 or later) and
+saves, screenshots and the log go in `<Choices$Write>.YQuake2.baseq2` (`!Run` sets `YQuake2$Home`
+for `Sys_GetHomeDir`, and copies 0.1.3's in-app `config.cfg` and `save` there once). Needs !MesaLibs (20.3.5-28 or later) and
 !SharedLibs in `!Boot.Resources`, and !RISC3D for the GPU. `stdout` and `stderr` go beside
 `!RunImage`.
 

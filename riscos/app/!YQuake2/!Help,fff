@@ -1,7 +1,7 @@
 Yamagi Quake II for RISC OS
 ===========================
 
-Version 0.1.3 (18 Dec 2026), a test build. Ported by David Sharp.
+Version 0.1.4 (18 Dec 2026), a test build. Ported by David Sharp.
 
 Yamagi Quake II is an enhanced version of id Software's Quake II engine
 (https://www.yamagi.org/quake2/). This is its RISC OS port, for RISC OS 5 on
@@ -19,7 +19,10 @@ icon instead of downloading it.
 
 For the full game, copy its baseq2 folder's files (pak0.pak, pak1.pak,
 pak2.pak and any others; GOG or Steam) into !YQuake2.baseq2.
-Settings, saved games and screenshots go in !YQuake2.baseq2 too.
+Settings, saved games, screenshots and the log go in
+<Choices$Write>.YQuake2.baseq2 (usually !Boot.Choices.YQuake2), so they
+survive an upgrade. Those kept in !YQuake2.baseq2 by 0.1.3 and earlier are
+copied there the first time 0.1.4 runs.
 
 Playing
 -------

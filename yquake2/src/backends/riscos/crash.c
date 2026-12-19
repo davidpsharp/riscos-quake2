@@ -41,6 +41,7 @@ RISCOS_CrashHandler(int sig, siginfo_t *info, void *context)
 	}
 
 	fflush(stderr);
+	RISCOS_DiscKeepAwakeClose();
 
 	signal(sig, SIG_DFL);
 	raise(sig);
