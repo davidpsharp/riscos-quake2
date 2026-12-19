@@ -39,7 +39,8 @@ Needs
 -----
 RISC OS 5, a Raspberry Pi 2 or later; SharedUnixLibrary and ARMEABISupport;
 !SharedLibs and !MesaLibs (20.3.5-28 or later) in !Boot.Resources; !RISC3D for
-the GPU. PackMan installs them all.
+the GPU; for sound, DigitalRenderer (PackMan's DRenderer) in !System, or
+SharedSoundBuffer. PackMan installs them all.
 
 Licence
 -------
