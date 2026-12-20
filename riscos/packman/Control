@@ -7,7 +7,7 @@ Version: 0.1.0-1
 Depends: SharedUnixLibrary (>= 1.16), ARMEABISupport (>= 1.03), SharedLibs, MesaLibs (>= 20.3.5.0.28), RISC3D (>= 0.13.0.5), DRenderer (>= 0.56)
 Components: Apps.Games.!YQuake2 (Movable)
 Environment: vfp
-Homepage: https://www.yamagi.org/quake2/
+Homepage: https://davidsharp.com/riscos/quake2/
 Licence: Free
 Description: Quake II's engine (Yamagi Quake II), for the Raspberry Pi
  Yamagi Quake II, an enhanced version of id Software's Quake II engine,
@@ -21,5 +21,7 @@ Description: Quake II's engine (Yamagi Quake II), for the Raspberry Pi
  http://www.riscos.info/packages/pkg/raspberrypi
  and DRenderer (DigitalRenderer, for sound) from riscos.info's
  http://www.riscos.info/packages/pkg/autobuilt
- The game data isn't included: copy the free demo's or the full game's
- pak0.pak into !YQuake2.baseq2. !Help says how.
+ The game data isn't included: on first run it offers to download id's
+ free demo (39 MB); for the full game copy its baseq2 files (pak0-2, and
+ the music) into !YQuake2.baseq2. !Help says how. USB game pads work
+ through Richard Walker's USBJoystick, which comes with it.
