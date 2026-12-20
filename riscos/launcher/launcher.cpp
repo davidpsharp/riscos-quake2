@@ -1,8 +1,10 @@
 /*
- * Yamagi Quake II for RISC OS: the launcher (!YQuake2.Launcher), run by !Run when there is no
- * game data (no baseq2.pak0/pak). With data, !Run starts the game itself and this isn't used.
+ * Yamagi Quake II for RISC OS: the launcher (!YQuake2.Launcher), which !Run always runs.
  *
- * A small desktop task with the icon on the icon bar (menu: Info, Help, Quit). It offers at once
+ * A small desktop task with the icon on the icon bar (menu: Info, Help, Quit), as dhewm3's. With
+ * game data (baseq2.pak0/pak) it starts the game at once, through the Obey file Game. While the
+ * game runs it has SDL's icon, so this one goes; when the game quits (its close icon included),
+ * this icon comes back, and a click on it starts the game again. Without data it offers at once
  * to fetch the free Quake II demo:
  *
  *   1. download id Software's Windows demo installer (39 MB, a self-extracting zip) from a mirror
@@ -12,8 +14,7 @@
  *      installed unless the user accepts it;
  *   4. take Install/Data/baseq2 out of it (pak0.pak, checked by SHA-256, and the player skins;
  *      not the Windows game DLL), each checked by its CRC;
- *   5. delete the installer, start the game (through !Run, which now finds the data) and quit:
- *      the game has an icon of its own.
+ *   5. delete the installer, and start the game.
  *
  * Dropping the installer file (q2-314-demo-x86.exe) on the icon does the same from step 2.
  * Nothing of id's is in this package: the data comes from id's archive at the user's request.
@@ -80,8 +81,11 @@ char const LicenceFile[] = "baseq2/license.txt";	// where it's kept, with the da
 int TaskHandle = 0;
 int IconHandle = -1;
 int InfoWindow = -1;
-bool GameStarted = false;	// then this quits
+int GameTask = 0;	// the game's task while it runs
+bool GameStarting = false;	// between Wimp_StartTask and the game's Message_TaskInitialise
 std::string GameArgs;	// passed on to the game (!Run's arguments)
+char const GameTaskName[] = "YQuake2";	// the game's task name (SDL's, from the app's name)
+char const LauncherName[] = "Yamagi Quake II launcher";
 
 char const AppSprite[] = "!YQuake2";
 char const AppName[] = "YQuake2";
@@ -240,6 +244,19 @@ void Put_Icon_On_Bar(void)
 	if (Swi(Wimp_CreateIcon, regs)) {
 		IconHandle = regs.r[0];
 	}
+}
+
+// While the game runs it has SDL's icon bar icon, so this one goes (as dhewm3's launcher).
+void Remove_Icon(void)
+{
+	if (IconHandle < 0) {
+		return;
+	}
+	int block[2] = {-2, IconHandle};
+	_kernel_swi_regs regs;
+	regs.r[1] = (int)block;
+	Swi(Wimp_DeleteIcon, regs);
+	IconHandle = -1;
 }
 
 /* Around Wimp_Poll the OS's default handlers are in, not UnixLib's (as in OpenTS: another
@@ -1348,21 +1365,30 @@ void Install_Finished(void)
 
 /* --- the game ---------------------------------------------------------------------------- */
 
-// !Run again: it finds the data now and runs the game, which has its own icon, so this quits.
+// The Obey file Game runs the game, which shows its own icon; this one comes back when it quits.
 void Start_Game(void)
 {
-	if (GameStarted) {
+	if (GameTask != 0 || GameStarting) {
 		return;
 	}
-	std::string command = "Run " + Os_Variable("YQuake2$Dir") + ".!Run " + GameArgs;
+	std::string command = "Run " + Os_Variable("YQuake2$Dir") + ".Game " + GameArgs;
 	fprintf(stderr, "launcher: starting the game: %s\n", command.c_str());
+	GameStarting = true;
 	_kernel_swi_regs regs;
 	regs.r[0] = (int)command.c_str();
 	if (!Swi(Wimp_StartTask, regs)) {
+		GameStarting = false;
 		Tell("The game couldn't be started.", true);
 		return;
 	}
-	GameStarted = true;
+	GameStarting = false;
+	GameArgs.clear();	// !Run's arguments (+map ..., a test's +exec ...) are for the first start only
+	if (regs.r[0] != 0) {
+		GameTask = regs.r[0];	// still running (it normally is: a Wimp task)
+		Remove_Icon();
+	} else if (IconHandle < 0) {
+		Put_Icon_On_Bar();	// it has already ended
+	}
 	Close_Message();
 }
 
@@ -1445,7 +1471,7 @@ void Data_Load(int * block)
 void Poll_Loop(void)
 {
 	int block[64];
-	while (!GameStarted) {
+	for (;;) {
 		bool busy = (JobStage != IDLE && JobStage != LICENCE_WAIT) || Raise_Question_At != 0;
 		_kernel_swi_regs regs;
 		regs.r[0] = busy ? 0 : 1;	// null events only while there's work
@@ -1527,6 +1553,20 @@ void Poll_Loop(void)
 				if (block[4] == 3 && block[5] == -2 && block[6] == IconHandle) {	// Message_DataLoad
 					Data_Load(block);
 				}
+				if (block[4] == 0x400C2 && block[1] != TaskHandle && GameTask == 0) {	// Message_TaskInitialise
+					// the game, started from here or by hand
+					if (strcmp((char const *)&block[7], GameTaskName) == 0) {
+						GameTask = block[1];
+						Remove_Icon();
+					}
+				}
+				if (block[4] == 0x400C3 && GameTask != 0 && block[1] == GameTask) {	// Message_TaskCloseDown
+					fprintf(stderr, "launcher: the game has quit\n");
+					GameTask = 0;
+					if (IconHandle < 0) {
+						Put_Icon_On_Bar();
+					}
+				}
 				break;
 			default:
 				break;
@@ -1536,17 +1576,71 @@ void Poll_Loop(void)
 
 }	// namespace
 
+// Is a task of this name running? (TaskManager_EnumerateTasks)
+bool Task_Running(char const * wanted)
+{
+	int block[64];
+	int next = 0;
+	do {
+		_kernel_swi_regs regs;
+		regs.r[0] = next;
+		regs.r[1] = (int)block;
+		regs.r[2] = sizeof(block);
+		if (_kernel_swi(0x42681, &regs, &regs) != nullptr) {
+			return false;
+		}
+		next = regs.r[0];
+		for (int * entry = block; entry < (int *)regs.r[1]; entry += 4) {
+			char const * name = (char const *)entry[1];
+			size_t n = strlen(wanted);
+			if (strncmp(name, wanted, n) == 0 && name[n] < 32) {
+				return true;
+			}
+		}
+	} while (next >= 0);
+	return false;
+}
+
 int main(int argc, char ** argv)
 {
+	// a second double-click on !YQuake2 while the launcher is on the icon bar: start the game
+	// (the first launcher sees it start, and takes its icon off), unless it's running already
+	if (Task_Running(LauncherName)) {
+		if (!Task_Running(GameTaskName) && Has_Game_Data()) {
+			for (int i = 1; i < argc; i++) {
+				GameArgs += std::string(argv[i]) + " ";
+			}
+			int none[] = {0};
+			_kernel_swi_regs regs;
+			regs.r[0] = 380;
+			regs.r[1] = 0x4B534154;
+			regs.r[2] = (int)"Yamagi Quake II starter";
+			regs.r[3] = (int)none;
+			if (_kernel_swi(Wimp_Initialise, &regs, &regs) == nullptr) {
+				int task = regs.r[1];
+				std::string command = "Run " + Os_Variable("YQuake2$Dir") + ".Game " + GameArgs;
+				regs.r[0] = (int)command.c_str();
+				_kernel_swi(Wimp_StartTask, &regs, &regs);
+				regs.r[0] = task;
+				regs.r[1] = 0x4B534154;
+				_kernel_swi(Wimp_CloseDown, &regs, &regs);
+			}
+		}
+		return 0;
+	}
+	// its log, opened here (after that check) rather than redirected by !Run, which would fail
+	// while the first launcher has it open
+	freopen("/<YQuake2$Dir>/launcherlog", "w", stderr);
+	setvbuf(stderr, nullptr, _IOLBF, 0);
 	// the arguments go to the game
 	for (int i = 1; i < argc; i++) {
 		GameArgs += std::string(argv[i]) + " ";
 	}
-	int messages[] = {3, 0};
+	int messages[] = {3, 0x400C2, 0x400C3, 0};
 	_kernel_swi_regs regs;
 	regs.r[0] = 380;
 	regs.r[1] = 0x4B534154;
-	regs.r[2] = (int)"Yamagi Quake II launcher";
+	regs.r[2] = (int)LauncherName;
 	regs.r[3] = (int)messages;
 	if (!Swi(Wimp_Initialise, regs)) {
 		return 1;
@@ -1557,7 +1651,7 @@ int main(int argc, char ** argv)
 	Put_Icon_On_Bar();
 	fprintf(stderr, "launcher: %s on the icon bar; game data %s\n", LAUNCHER_VERSION,
 		Has_Game_Data() ? "installed" : "not installed");
-	// !Run only runs this without data: offer the demo at once
+	// with data, play at once (as a double-click on !YQuake2 always did); without, offer the demo
 	Icon_Clicked();
 	Poll_Loop();
 	regs.r[0] = TaskHandle;

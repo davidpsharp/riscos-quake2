@@ -1,0 +1,16 @@
+| Game for Yamagi Quake II on RISC OS: run by the launcher to start the game in a desktop
+| window. Its arguments go to the game (+set ..., +map ...). Output goes to stdout and stderr.
+| RISC OS port, copyright David Sharp 2026
+RMEnsure PThreadTicker 0.03 RMLoad <YQuake2$Dir>.PThrTicker
+
+| --- Sound: SharedSoundBuffer if it's in !System, else DigitalRenderer.
+RMEnsure StreamManager 0.03 IfThere System:Modules.StreamMan Then RMLoad System:Modules.StreamMan
+RMEnsure SharedSoundBuffer 0.07 IfThere System:Modules.SSBuffer Then RMLoad System:Modules.SSBuffer
+RMEnsure DigitalRenderer 0.55 IfThere System:Modules.DRenderer Then RMLoad System:Modules.DRenderer
+RMEnsure VideoOverlay 0.00 IfThere System:Modules.VideoOverlay Then RMLoad System:Modules.VideoOverlay
+
+Dir <YQuake2$Dir>
+| The heap is a dynamic area, so the slot only holds the program: its code and
+| zero-initialised data (about 46 MB), all of which an ELF program's slot must hold.
+WimpSlot -min 48000K -max 48000K
+Run <YQuake2$Dir>.!RunImage -datadir . %*0 >/<YQuake2$Dir>/stdout 2>/<YQuake2$Dir>/stderr

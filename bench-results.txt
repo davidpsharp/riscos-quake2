@@ -69,3 +69,6 @@
 2026-12-18 23:38 romac-q2 fastload win640 #2 [ref_gl1]: 632 frames, 1.4 seconds: 464.7 fps
 2026-12-18 23:38 romac-q2 fastload full1280 [ref_gl1]: 632 frames, 2.3 seconds: 277.2 fps
 2026-12-19 00:41 pi4-socrates 0.1.4 win640 [ref_gl1]: 632 frames, 2.5 seconds: 248.8 fps (presents 654, GPU waits 164.6+0.0 ms, GPU busy ms)
+2026-12-20 12:49 pi3 soft-win640 [ref_soft]: 632 frames, 18.3 seconds: 34.5 fps
+2026-12-20 12:50 pi3 soft-win320 [ref_soft]: 632 frames, 9.8 seconds: 64.7 fps
+2026-12-20 12:51 pi3 soft-full640 [ref_soft]: 632 frames, 17.4 seconds: 36.3 fps

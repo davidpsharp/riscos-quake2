@@ -62,8 +62,9 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
 
 ## Running
 
-Install `YQuake2` from PackMan, or unpack the release zip. With no game data, `!Run` starts the
-launcher (`riscos/launcher`, adapted from riscos-quake3's): it downloads id's demo installer
+Install `YQuake2` from PackMan, or unpack the release zip. `!Run` starts the launcher
+(`riscos/launcher`, adapted from riscos-quake3's), which stays on the icon bar; with game data it
+starts the game at once (through `Game`). With none, it downloads id's demo installer
 (`q2-314-demo-x86.exe`, 39 MB, a zip) from a mirror of id's FTP site, checks its SHA-256, shows id's
 licence, and only if it's accepted unpacks `Install/Data/baseq2` (`pak0.pak`, checked, and the
 player skins) into `!YQuake2.baseq2`, then starts the game. Dropping the installer on its icon
@@ -85,7 +86,11 @@ id's logos) and made into `!Sprites`/`!Sprites22` by `riscos/tools/make_sprites.
 | RoMac (M3 Pro), OpenGL 1 through RISC3D | 640x480 window | 465-494 |
 | RoMac, OpenGL 1 through RISC3D | 1280x720 full screen | 277 |
 | Pi 4, software renderer | 640x480 window | 79 |
+| Pi 3, software renderer (0.1.6) | 640x480 window | 34.5 |
+| Pi 3, software renderer (0.1.6) | 640x480 full screen (mode change) | 36.3 |
+| Pi 3, software renderer (0.1.6) | 320x240 window | 64.7 |
 | Pi 2, software renderer | 640x480 window | 22 |
+| Pi 2, software renderer | 320x240 window | 42 |
 | Pi 4, OpenGL 1 on riscos-mesa in software | 640x480 | 4.3 |
 
 The RoMac figures are 0.1.3's: the demo was also waiting on file opens while it played (they
@@ -94,9 +99,12 @@ were 294 and about 210); the Pi's are 0.1.1's. Full screen is a window over the 
 wait for the GPU). The demo download was tested on RoMac and a Pi 3. Not done yet: USB pads
 (riscospads). Alt+Return (0.1.5; 0.1.1's only set `vid_fullscreen`, which the renderers apply
 only at a `vid_restart`) works, also in the attract demo, where Yamagi treats every other key as
-Escape (the modifiers no longer). The close icon quits: leaving the game on the icon bar is in
-`input/sdl2.c` (`RISCOS_CLOSE_TO_ICONBAR`), off until !MesaLibs' SDL reopens a hidden window
-when its icon bar icon is clicked (20.3.5-31 only brings an open one to the front).
+Escape (the modifiers no longer). The close icon ends the game, but the app stays on the icon bar (0.1.6): as dhewm3's, !Run
+always runs the launcher, which starts the game through `Game`, takes its own icon off while the
+game (with SDL's icon) runs and puts it back when it quits; a click starts the game again.
+Keeping the game itself running with its window closed is in `input/sdl2.c`
+(`RISCOS_CLOSE_TO_ICONBAR`), off until !MesaLibs' SDL reopens a hidden window when its icon bar
+icon is clicked (20.3.5-31 only brings an open one to the front).
 
 RISC OS port, copyright David Sharp 2026: the files under `riscos/` and
 `yquake2/src/backends/riscos/`. Yamagi Quake II's own files keep their notices. GPL 2
