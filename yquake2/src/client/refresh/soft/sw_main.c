@@ -28,6 +28,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #endif
 
 #include "header/local.h"
+#ifdef __riscos__
+#include "../../../backends/riscos/header/riscos.h"
+#define TITLE_VERSION RISCOS_PORT_VERSION /* the RISC OS port's version in the title bar */
+#else
+#define TITLE_VERSION YQ2VERSION
+#endif
 
 #define NUMSTACKEDGES		2048
 #define NUMSTACKSURFACES	1024
@@ -2136,7 +2142,7 @@ RE_InitContext(void *win)
 	window = (SDL_Window *)win;
 
 	/* Window title - set here so we can display renderer name in it */
-	snprintf(title, sizeof(title), "Yamagi Quake II %s - Soft Render", YQ2VERSION);
+	snprintf(title, sizeof(title), "Yamagi Quake II %s - Soft Render", TITLE_VERSION);
 	SDL_SetWindowTitle(window, title);
 
 #ifdef __riscos__

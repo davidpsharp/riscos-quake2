@@ -26,6 +26,12 @@
  */
 
 #include "header/local.h"
+#ifdef __riscos__
+#include "../../../backends/riscos/header/riscos.h"
+#define TITLE_VERSION RISCOS_PORT_VERSION /* the RISC OS port's version in the title bar */
+#else
+#define TITLE_VERSION YQ2VERSION
+#endif
 
 #ifdef USE_SDL3
 #include <SDL3/SDL.h>
@@ -324,7 +330,7 @@ int RI_InitContext(void* win)
 #ifdef YQ2_GL1_GLES
 	snprintf(title, sizeof(title), "Yamagi Quake II %s - OpenGL ES 1.0", YQ2VERSION);
 #else
-	snprintf(title, sizeof(title), "Yamagi Quake II %s - OpenGL 1.4", YQ2VERSION);
+	snprintf(title, sizeof(title), "Yamagi Quake II %s - OpenGL 1.4", TITLE_VERSION);
 #endif
 	SDL_SetWindowTitle(window, title);
 
