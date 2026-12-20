@@ -1,14 +1,79 @@
 # Yamagi Quake II for RISC OS
 
-A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) to RISC OS 5 on ARMv7 (Raspberry
-Pi 2 and later, and RoMac), as the application `!YQuake2`. Version 0.1.13 (20 Dec 2026), the
-first release: download it from [Releases](https://github.com/davidpsharp/riscos-quake2/releases),
-or install `YQuake2` with PackMan. Home page: https://davidsharp.com/riscos/quake2/
+Version 0.1.13 (20 Dec 2026), the first release.
+
+A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) (an enhanced Quake II engine) to
+RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the application
+`!YQuake2`. It draws with OpenGL 1.4 from [riscos-mesa](https://github.com/adyoull/riscos-mesa)
+(Andy Youll's !MesaLibs) on the GPU through RISC3D (a Pi 4's V3D, or RoMac on a Mac), and with
+Quake II's own software renderer elsewhere, which is quicker there than OpenGL drawn by the
+processor.
+
+It plays: id's free demo (it offers to download it) and the full game (Steam or GOG), with
+music from Ogg files, in a desktop window or full screen (Alt+Return switches), with mouse and
+keyboard or a USB pad. An icon-bar launcher stays on the icon bar while you play. On a Pi 4's
+GPU the demo's timedemo runs at about 250 frames a second in a 640x480 window and 163 full
+screen at 1280x800; RoMac does 465 to 494 in a window. A Pi 3 draws in software at about 35 at
+640x480 (65 at 320x240), and a Pi 2 at 22 (42) ([Status](#status-18-dec-2026-the-demos-q2demo1dm2-timedemo-uncapped)).
+
+Home page: https://davidsharp.com/riscos/quake2/
+
+Contact (questions, bug reports): https://davidsharp.com/contact/, or raise an
+[issue](https://github.com/davidpsharp/riscos-quake2/issues) here.
+
+<p>
+<img src="https://github.com/davidpsharp/riscos-quake2/releases/download/v0.1.13/screenshot-pi4-soldier.png" width="49%" alt="A Strogg soldier in a hall of the first level, on a Raspberry Pi 4">
+<img src="https://github.com/davidpsharp/riscos-quake2/releases/download/v0.1.13/screenshot-pi4-blaster.png" width="49%" alt="The blaster's shots lighting up the first hall">
+<img src="https://github.com/davidpsharp/riscos-quake2/releases/download/v0.1.13/screenshot-pi4-corridor.png" width="49%" alt="Down a corridor in the first level">
+<img src="https://github.com/davidpsharp/riscos-quake2/releases/download/v0.1.13/screenshot-pi4-hall.png" width="49%" alt="The first hall of the demo">
+<img src="https://github.com/davidpsharp/riscos-quake2/releases/download/v0.1.13/screenshot-pi4-desktop-window.png" width="98%" alt="Yamagi Quake II in a window on the RISC OS desktop of a Pi 4, with its icon on the icon bar">
+</p>
+
+*On a Raspberry Pi 4, RISC3D drawing on its GPU: the first level (in the demo and the full
+game), and the full game's city1 in a window on the desktop, with the icon on the icon bar.*
 
 - `yquake2/`: Yamagi Quake II at upstream commit 9b5b3002 (18 Dec 2026, 8.71pre), with the RISC OS
   changes under `__riscos__`, and a RISC OS backend, `src/backends/riscos/`.
 - `riscos/`: the cross-build (Docker image from riscos-quake3's: riscos-crossdev 1.11 with
-  riscos-mesa's 20.3.5-28 devkit), the module linking and the application (`app/!YQuake2`).
+  riscos-mesa's 20.3.5-28 devkit), the module linking, the icon-bar launcher (`launcher/`) and
+  the application (`app/!YQuake2`).
+
+RISC OS port, copyright David Sharp 2026: the files under `riscos/` (except `riscos/usbjoystick`,
+Richard Walker's USBJoystick, Apache-2.0) and the new files in `yquake2/src/backends/riscos/`
+(`riscos_pads.*` are riscos-quake3's riscospads, zlib licence). Yamagi Quake II's own files keep
+their notices, with the RISC OS changes under `__riscos__`. The port's files are under the GNU
+General Public License version 2 (`yquake2/LICENSE`).
+
+## Getting the game data
+
+- **The demo:** run `!YQuake2` with no game data and it offers to download id's demo installer
+  (`q2-314-demo-x86.exe`, 39 MB) from a mirror of id's FTP site, checks its SHA-256, shows id's
+  licence, and installs the demo's `baseq2` only if you accept it. Dropping the installer on the
+  icon skips the download.
+- **The full game:** copy `pak0.pak` to `pak2.pak` from the game's `baseq2` folder (Steam: the
+  original version's, not the rerelease folder) into `!YQuake2.baseq2`. For music, put the Ogg
+  tracks in `!YQuake2.baseq2.music`: GOG's `music` folder, or Steam's `rerelease/baseq2/music`.
+
+## Playing
+
+- **Window or full screen:** it opens in a desktop window; Alt+Return switches. Options, Video
+  sets the size.
+- **Mouse and keyboard:** Quake II's own keys; Escape opens the menu and ` the console.
+- **USB pads:** through USBJoystick (it comes with the game). Right trigger fires, left trigger
+  runs, A jumps, B crouches, the shoulder buttons change weapon, X uses the item, Y shows the
+  inventory. A Google Stadia Controller has been used.
+- **Screenshots:** Insert or Print Screen saves a PNG in `<Choices$Write>.YQuake2.baseq2.scrnshot`
+  (F12 belongs to the desktop).
+- **The frame counter** is on by default; `cl_showfps 0` in the console hides it.
+- **Renderer:** `vid_renderer soft` (or `gl1`) then `vid_restart` switches while it runs.
+- Settings and saved games go in `<Choices$Write>.YQuake2`, so they survive an upgrade.
+
+## Known issues
+
+- The mission packs (The Reckoning, Ground Zero) don't run yet: their game code isn't linked in.
+- Multiplayer hasn't been tried.
+- Closing the window ends the game (the launcher stays on the icon bar): Andy's SDL can't reopen
+  a hidden window yet.
 
 ## Building
 
