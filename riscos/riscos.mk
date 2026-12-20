@@ -45,7 +45,7 @@ override CFLAGS := $(filter-out -march=armv6k,$(CFLAGS))
 RISCOS_HUNK := src/backends/riscos/hunk.o
 CLIENT_OBJS_ := $(filter-out src/backends/unix/shared/hunk.o,$(CLIENT_OBJS_)) \
 	$(RISCOS_HUNK) src/backends/riscos/modules.o src/backends/riscos/time.o src/backends/riscos/crash.o src/backends/riscos/gpu.o src/backends/riscos/prof.o \
-	src/backends/riscos/disc.o
+	src/backends/riscos/disc.o src/backends/riscos/riscos_pads.o
 REFGL1_OBJS_ := $(filter-out src/backends/unix/shared/hunk.o,$(REFGL1_OBJS_)) $(RISCOS_HUNK)
 REFSOFT_OBJS_ := $(filter-out src/backends/unix/shared/hunk.o,$(REFSOFT_OBJS_)) $(RISCOS_HUNK)
 

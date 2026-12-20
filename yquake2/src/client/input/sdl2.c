@@ -40,6 +40,9 @@
 #include "header/gyro.h"
 #include "../header/keyboard.h"
 #include "../header/client.h"
+#ifdef __riscos__
+#include "../../backends/riscos/riscos_pads.h"
+#endif
 
 // ----
 
@@ -898,6 +901,10 @@ IN_Update(void)
 
 	static int consoleKeyCode = 0;
 
+#ifdef __riscos__
+	/* RISC OS: USB pads (USBJoystick) as SDL virtual game controllers; plugged in or taken out */
+	RISCOS_Pads_Poll();
+#endif
 	/* Get and process an event */
 	while (SDL_PollEvent(&event))
 	{
@@ -2769,6 +2776,9 @@ IN_Controller_Init(qboolean notify_user)
 		}
 	}
 
+#ifdef __riscos__
+	RISCOS_Pads_Poll();	/* the pads already plugged in */
+#endif
 	numjoysticks = SDL_NumJoysticks();
 	Com_Printf ("%i joysticks were found.\n", numjoysticks);
 
@@ -3086,6 +3096,9 @@ IN_Shutdown(void)
 
 	IN_Controller_Shutdown(false);
 
+#ifdef __riscos__
+	RISCOS_Pads_Quit();
+#endif
 	const Uint32 subsystems = SDL_INIT_GAMECONTROLLER | SDL_INIT_HAPTIC;
 	if (SDL_WasInit(subsystems) == subsystems)
 		SDL_QuitSubSystem(subsystems);

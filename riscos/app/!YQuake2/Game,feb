@@ -9,6 +9,11 @@ RMEnsure SharedSoundBuffer 0.07 IfThere System:Modules.SSBuffer Then RMLoad Syst
 RMEnsure DigitalRenderer 0.55 IfThere System:Modules.DRenderer Then RMLoad System:Modules.DRenderer
 RMEnsure VideoOverlay 0.00 IfThere System:Modules.VideoOverlay Then RMLoad System:Modules.VideoOverlay
 
+| --- Game pads: Richard Walker's USBJoystick, from !System if it's there, else the app's copy
+| (*Set YQuake2$NoJoystick 1 to leave it out; *Set RISCOSPads$Debug 1 logs the pads to stderr)
+If "<YQuake2$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 IfThere System:Modules.USBJoystick Then RMLoad System:Modules.USBJoystick
+If "<YQuake2$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 RMLoad <YQuake2$Dir>.USBJoystick
+
 Dir <YQuake2$Dir>
 | The heap is a dynamic area, so the slot only holds the program: its code and
 | zero-initialised data (about 46 MB), all of which an ELF program's slot must hold.
