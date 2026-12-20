@@ -77,6 +77,9 @@ for `Sys_GetHomeDir`, and copies 0.1.3's in-app `config.cfg` and `save` there on
 The icon is drawn by `riscos/tools/make_icon.py` (a stencilled "Q2" on armour plate, nothing of
 id's logos) and made into `!Sprites`/`!Sprites22` by `riscos/tools/make_sprites.py`.
 
+The frame counter (`cl_showfps`) is on by default on RISC OS (`cl_main.c`); !Help says how to
+turn it off.
+
 ## Status (18 Dec 2026, the demo's `q2demo1.dm2` timedemo, uncapped)
 
 | Machine, renderer | Size | fps |
