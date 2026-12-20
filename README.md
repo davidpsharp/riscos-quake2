@@ -1,7 +1,9 @@
 # Yamagi Quake II for RISC OS
 
 A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) to RISC OS 5 on ARMv7 (Raspberry
-Pi 2 and later), as the application `!YQuake2`. Work in progress: version 0.1.0-dev.
+Pi 2 and later, and RoMac), as the application `!YQuake2`. Version 0.1.13 (20 Dec 2026), the
+first release: download it from [Releases](https://github.com/davidpsharp/riscos-quake2/releases),
+or install `YQuake2` with PackMan. Home page: https://davidsharp.com/riscos/quake2/
 
 - `yquake2/`: Yamagi Quake II at upstream commit 9b5b3002 (18 Dec 2026, 8.71pre), with the RISC OS
   changes under `__riscos__`, and a RISC OS backend, `src/backends/riscos/`.
