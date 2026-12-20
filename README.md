@@ -74,8 +74,7 @@ for `Sys_GetHomeDir`, and copies 0.1.3's in-app `config.cfg` and `save` there on
 !SharedLibs in `!Boot.Resources`, and !RISC3D for the GPU. `stdout` and `stderr` go beside
 `!RunImage`.
 
-The icon is drawn by `riscos/tools/make_icon.py` (a stencilled "Q2" on armour plate, nothing of
-id's logos) and made into `!Sprites`/`!Sprites22` by `riscos/tools/make_sprites.py`.
+The icon is drawn by `riscos/tools/make_icon.py` from Yamagi's own icon (`yquake2/stuff/icon/Quake2.png`, as the Quake 4 and dhewm3 ports use their source ports' icons): its two strokes taller and bolder, polished steel, a faint orange glow. `riscos/tools/make_sprites.py` makes `!Sprites`/`!Sprites22` from it (the commands are in `make_icon.py`).
 
 The first line of `qconsole.log` (and of `stdout`) names the exact source: the port's version, its git tag (`v<version>`; tag each release) and the upstream commit `yquake2/` came from (`RISCOS_UPSTREAM_COMMIT` in `riscos.h`; update it when merging from upstream). Screenshots are on Insert and Print Screen as PNG (`frame.c`, `menu.c`: F12 is the desktop's command line), typed &B60 by `RISCOS_SetFileType` (`vid.c`). The frame counter (`cl_showfps`) is on by default on RISC OS, in whole frames per second (`cl_main.c`, `cl_screen.c`); !Help says how to
 turn it off.
