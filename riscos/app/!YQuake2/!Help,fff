@@ -7,6 +7,11 @@ Yamagi Quake II is an enhanced version of id Software's Quake II engine
 (https://www.yamagi.org/quake2/). This is its RISC OS port, for RISC OS 5 on
 a Raspberry Pi 2 or later.
 
+Home page: https://davidsharp.com/riscos/quake2/
+GitHub (source, releases): https://github.com/davidpsharp/riscos-quake2
+Contact (questions, bug reports): https://davidsharp.com/contact/
+or raise an issue at https://github.com/davidpsharp/riscos-quake2/issues
+
 Game data
 ---------
 The engine needs Quake II's data, which isn't included. If !YQuake2.baseq2
@@ -51,5 +56,6 @@ SharedSoundBuffer. PackMan installs them all.
 
 Licence
 -------
-GPL version 2 (COPYING). riscos-mesa's libraries: Licences. Quake II's data
-is id Software's.
+GPL version 2 (COPYING): the source, with the RISC OS changes, is at
+github.com/davidpsharp/riscos-quake2. riscos-mesa's libraries: Licences.
+Quake II's data is id Software's and isn't included.
