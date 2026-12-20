@@ -1626,7 +1626,12 @@ SCR_Framecounter(void)
 			}
 		}
 
+#ifdef __riscos__
+		/* RISC OS: whole frames per second (rounded) */
+		snprintf(str, sizeof(str), "%.0ffps", (1000.0 * 1000.0) / (avg / num));
+#else
 		snprintf(str, sizeof(str), "%3.2ffps", (1000.0 * 1000.0) / (avg / num));
+#endif
 		DrawStringScaled(viddef.width - scale * (strlen(str) * CHAR_SIZE + 2), 0, str, scale);
 		SCR_AddDirtyPoint(viddef.width - scale * (strlen(str) * CHAR_SIZE + 2), 0);
 		SCR_AddDirtyPoint(viddef.width, 0);

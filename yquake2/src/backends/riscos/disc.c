@@ -88,3 +88,17 @@ RISCOS_DiscKeepAwake(void)
 	_swix(OS_GBPB, _INR(0, 4), 3, disc_handle, buf, sizeof(buf),
 		((seed >> 4) % (extent - sizeof(buf))) & ~511u);
 }
+
+/* Give a file written through UnixLib a RISC OS filetype (screenshots: PNG &B60) */
+#include <unixlib/local.h>
+
+void
+RISCOS_SetFileType(const char *path, int type)
+{
+	char ro[1024];
+
+	if (__riscosify_std(path, 0, ro, sizeof(ro), NULL))
+	{
+		_swix(OS_File, _INR(0, 2), 18, ro, type);
+	}
+}

@@ -2428,6 +2428,10 @@ ControlsResetDefaultsFunc(void *unused)
 #ifdef __riscos__
 	/* RISC OS: a desktop window by default (id's default.cfg says full screen) */
 	Cbuf_AddText("set vid_fullscreen 0\n");
+	/* RISC OS: F12 belongs to the desktop (command line), so screenshots
+	   go on Insert (David's convention) and Print, as PNG */
+	Cbuf_AddText("bind INS \"screenshot png\"\n");
+	Cbuf_AddText("bind PRINT \"screenshot png\"\n");
 #endif
 	Cbuf_AddText("exec yq2.cfg\n");
 	Cbuf_Execute();

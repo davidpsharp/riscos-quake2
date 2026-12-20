@@ -8,7 +8,7 @@
 #define RISCOS_H
 
 /* The port's version (riscos/package.sh and !Help read it) */
-#define RISCOS_PORT_VERSION "0.1.7"
+#define RISCOS_PORT_VERSION "0.1.8"
 #define RISCOS_PORT_DATE "20 Dec 2026"
 
 qboolean RISCOS_HasModule(const char *path);
@@ -19,5 +19,6 @@ void RISCOS_InstallCrashHandler(void);
 qboolean RISCOS_HaveGPU(void);
 void RISCOS_DiscKeepAwake(void);
 void RISCOS_DiscKeepAwakeClose(void);
+void RISCOS_SetFileType(const char *path, int type);
 
 #endif

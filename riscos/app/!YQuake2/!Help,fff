@@ -1,7 +1,7 @@
 Yamagi Quake II for RISC OS
 ===========================
 
-Version 0.1.7 (20 Dec 2026), a test build. Ported by David Sharp.
+Version 0.1.8 (20 Dec 2026), a test build. Ported by David Sharp.
 
 Yamagi Quake II is an enhanced version of id Software's Quake II engine
 (https://www.yamagi.org/quake2/). This is its RISC OS port, for RISC OS 5 on
@@ -48,6 +48,12 @@ Frame rate: the frames per second show at the top right. To hide them, open
 the console (`), type  cl_showfps 0  and press Return; cl_showfps 1 shows
 them again; 2 shows the lowest, highest and average, and 3 adds frame times
 in milliseconds. The setting is kept.
+
+Screenshots: press Insert (or Print Screen) to save the picture as a PNG
+in <Choices$Write>.YQuake2.baseq2.scrnshot (q2_0000/png, q2_0001/png, ...).
+F12, Quake II's usual key, opens the desktop's command line on RISC OS.
+Insert used to be Quake II's keyboard look key (+klook); if you played an
+earlier version, type  bind INS "screenshot png"  in the console once.
 
 Drawing: on a Pi 4 with RISC3D (Andy Youll's 3D driver) it draws on the GPU
 with OpenGL; without a GPU it uses Quake II's own software renderer, which is

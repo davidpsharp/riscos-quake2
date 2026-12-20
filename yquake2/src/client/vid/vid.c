@@ -181,6 +181,15 @@ VID_WriteScreenshot(int width, int height, int comp, const void* data)
 
 	if(success)
 	{
+#ifdef __riscos__
+		/* RISC OS: PNG &B60, JPEG &C85, BMP &69C; TGA has no type */
+		static const int riscosTypes[] = { -1, 0x69C, 0xB60, 0xC85 };
+
+		if (riscosTypes[format] >= 0)
+		{
+			RISCOS_SetFileType(checkname, riscosTypes[format]);
+		}
+#endif
 		Com_Printf("Wrote %s\n", picname);
 	}
 	else
