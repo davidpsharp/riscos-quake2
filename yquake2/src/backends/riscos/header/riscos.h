@@ -8,8 +8,15 @@
 #define RISCOS_H
 
 /* The port's version (riscos/package.sh and !Help read it) */
-#define RISCOS_PORT_VERSION "0.1.9"
+#define RISCOS_PORT_VERSION "0.1.10"
 #define RISCOS_PORT_DATE "20 Dec 2026"
+/* The Yamagi Quake II commit yquake2/ is taken from (update on each merge from upstream) */
+#define RISCOS_UPSTREAM_COMMIT "9b5b3002"
+/* Each release is tagged v<version> here */
+#define RISCOS_SOURCE "github.com/davidpsharp/riscos-quake2"
+/* One line naming the exact source: the port's release (its tag) and upstream's commit */
+#define RISCOS_VERSION_LINE "RISC OS port " RISCOS_PORT_VERSION " (" RISCOS_PORT_DATE "), by David Sharp; " \
+	"source " RISCOS_SOURCE " tag v" RISCOS_PORT_VERSION "; Yamagi Quake II " YQ2VERSION " at upstream commit " RISCOS_UPSTREAM_COMMIT
 
 qboolean RISCOS_HasModule(const char *path);
 void *RISCOS_LoadModule(const char *path, const char *sym, void **handle);

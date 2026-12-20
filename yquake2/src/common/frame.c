@@ -135,7 +135,7 @@ Qcommon_Buildstring(void)
 	printf("\n");
 
 #ifdef __riscos__
-	printf("RISC OS port %s (%s), by David Sharp\n\n", RISCOS_PORT_VERSION, RISCOS_PORT_DATE);
+	printf("%s\n\n", RISCOS_VERSION_LINE);
 #endif
 
 #ifndef DEDICATED_ONLY
@@ -388,6 +388,10 @@ Qcommon_Init(int argc, char **argv)
 	char *s;
 	s = va("%s %s %s %s", YQ2VERSION, YQ2ARCH, BUILD_DATE, YQ2OSTYPE);
 	Cvar_Get("version", s, CVAR_SERVERINFO | CVAR_NOSET);
+#ifdef __riscos__
+	/* the first line of qconsole.log: which build this is */
+	Com_Printf("%s\n", RISCOS_VERSION_LINE);
+#endif
 
 #ifndef DEDICATED_ONLY
 	busywait = Cvar_Get("busywait", "1", CVAR_ARCHIVE);
