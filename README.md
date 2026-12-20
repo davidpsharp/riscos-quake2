@@ -92,7 +92,11 @@ The RoMac figures are 0.1.3's: the demo was also waiting on file opens while it 
 were 294 and about 210); the Pi's are 0.1.1's. Full screen is a window over the desktop (Andy's SDL hint), not a mode change. GL1's
 `gl1_tilerendering` is on by default on the Pi's V3D (lightmap copies, so texture updates don't
 wait for the GPU). The demo download was tested on RoMac and a Pi 3. Not done yet: USB pads
-(riscospads); Alt+Return (in the code, untried with a real keyboard).
+(riscospads). Alt+Return (0.1.5; 0.1.1's only set `vid_fullscreen`, which the renderers apply
+only at a `vid_restart`) works, also in the attract demo, where Yamagi treats every other key as
+Escape (the modifiers no longer). The close icon quits: leaving the game on the icon bar is in
+`input/sdl2.c` (`RISCOS_CLOSE_TO_ICONBAR`), off until !MesaLibs' SDL reopens a hidden window
+when its icon bar icon is clicked (20.3.5-31 only brings an open one to the front).
 
 RISC OS port, copyright David Sharp 2026: the files under `riscos/` and
 `yquake2/src/backends/riscos/`. Yamagi Quake II's own files keep their notices. GPL 2

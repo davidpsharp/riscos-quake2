@@ -1,7 +1,7 @@
 Yamagi Quake II for RISC OS
 ===========================
 
-Version 0.1.4 (18 Dec 2026), a test build. Ported by David Sharp.
+Version 0.1.5 (20 Dec 2026), a test build. Ported by David Sharp.
 
 Yamagi Quake II is an enhanced version of id Software's Quake II engine
 (https://www.yamagi.org/quake2/). This is its RISC OS port, for RISC OS 5 on
@@ -28,12 +28,13 @@ none). ogg_volume in the console sets its volume.
 Settings, saved games, screenshots and the log go in
 <Choices$Write>.YQuake2.baseq2 (usually !Boot.Choices.YQuake2), so they
 survive an upgrade. Those kept in !YQuake2.baseq2 by 0.1.3 and earlier are
-copied there the first time 0.1.4 runs.
+copied there the first time 0.1.4 or later runs.
 
 Playing
 -------
 It opens in a desktop window. For full screen, choose Options, Video and
-Full screen (or try Alt+Return, which switches between the two).
+Full screen, or press Alt+Return, which switches between the two (also
+while the opening demo plays). The window's close icon quits the game.
 Escape opens the menu; ` (the key left of 1) opens the console.
 
 Drawing: on a Pi 4 with RISC3D (Andy Youll's 3D driver) it draws on the GPU

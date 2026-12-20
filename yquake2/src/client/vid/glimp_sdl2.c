@@ -431,6 +431,10 @@ GLimp_Init(void)
 		   mode change has every frame copied to the screen (a Pi 4's GPU at
 		   1280x800: 76 fps against 121). It still multitasks. */
 		SDL_SetHint("SDL_RISCOS_FULLSCREEN_WINDOW", "1");
+#ifdef RISCOS_CLOSE_TO_ICONBAR
+		/* the close icon leaves the game on the icon bar (input/sdl2.c) */
+		SDL_SetHint(SDL_HINT_QUIT_ON_LAST_WINDOW_CLOSE, RISCOS_CLOSE_TO_ICONBAR ? "0" : "1");
+#endif
 #endif
 		if (SDL_Init(SDL_INIT_VIDEO) == -1)
 		{

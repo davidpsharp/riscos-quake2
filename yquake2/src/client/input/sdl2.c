@@ -842,6 +842,49 @@ qboolean IN_NumpadIsOn()
  * frame by the client and does nearly all the
  * input magic.
  */
+#ifdef __riscos__
+/* RISC OS: the close icon should hide the window and leave the game on the
+   icon bar, paused and quiet, and a click on the icon bar icon bring it back.
+   Off (RISCOS_CLOSE_TO_ICONBAR 0) until !MesaLibs' SDL reopens a hidden window
+   on that click: in riscos-mesa 20.3.5-31 Select only brings an open window to
+   the front, so a hidden one could only be quit (tested on a Pi 3). With it
+   off, the close icon quits, as SDL does by default. */
+#ifndef RISCOS_CLOSE_TO_ICONBAR
+#define RISCOS_CLOSE_TO_ICONBAR 0
+#endif
+static qboolean riscos_closed;
+
+static void
+RISCOS_CloseToIconbar(SDL_Window *w)
+{
+	riscos_closed = true;
+	Key_MarkAllUp();
+	SDL_HideWindow(w);
+	Cvar_SetValue("paused", 1);
+	if (OGG_Status() == PLAY)
+	{
+		Cbuf_AddText("ogg toggle\n");
+	}
+	S_Activate(false);
+}
+
+static void
+RISCOS_Reopened(SDL_Window *w)
+{
+	riscos_closed = false;
+	if (w && (SDL_GetWindowFlags(w) & SDL_WINDOW_HIDDEN))
+	{
+		SDL_ShowWindow(w);
+	}
+	Cvar_SetValue("paused", 0);
+	S_Activate(true);
+	if (OGG_Status() == PAUSE && cl.attractloop == false)
+	{
+		Cbuf_AddText("ogg toggle\n");
+	}
+}
+#endif
+
 void
 IN_Update(void)
 {
@@ -930,6 +973,8 @@ IN_Update(void)
 					if (down)
 					{
 						Cvar_SetValue("vid_fullscreen", vid_fullscreen->value ? 0 : 1);
+						/* the renderers apply it only at a restart, as the video menu does */
+						Cbuf_AddText("vid_restart\n");
 					}
 				}
 				else
@@ -994,6 +1039,23 @@ IN_Update(void)
 			}
 
 			case SDL_WINDOWEVENT:
+#ifdef __riscos__
+				if (getenv("YQuake2$WinEvents"))
+				{
+					Com_Printf("window event %d (closed %d)\n", event.window.event, riscos_closed);
+				}
+				if (RISCOS_CLOSE_TO_ICONBAR && event.window.event == SDL_WINDOWEVENT_CLOSE)
+				{
+					RISCOS_CloseToIconbar(SDL_GetWindowFromID(event.window.windowID));
+					break;
+				}
+				if (riscos_closed && (event.window.event == SDL_WINDOWEVENT_SHOWN ||
+					event.window.event == SDL_WINDOWEVENT_EXPOSED ||
+					event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED))
+				{
+					RISCOS_Reopened(SDL_GetWindowFromID(event.window.windowID));
+				}
+#endif
 				switch (event.window.event)
 				{
 					case SDL_WINDOWEVENT_FOCUS_LOST:
@@ -1233,6 +1295,13 @@ IN_Update(void)
 				break;
 		}
 	}
+
+#ifdef __riscos__
+	if (riscos_closed)
+	{
+		SDL_Delay(20);	/* nothing to draw: leave the time to other tasks */
+	}
+#endif
 
 	/* Grab and ungrab the mouse if the console or the menu is opened */
 	if (in_grab->value == 3)
