@@ -42,7 +42,8 @@ RISC OS port, copyright David Sharp 2026: the files under `riscos/` (except `ris
 Richard Walker's USBJoystick, Apache-2.0) and the new files in `yquake2/src/backends/riscos/`
 (`riscos_pads.*` are riscos-quake3's riscospads, zlib licence). Yamagi Quake II's own files keep
 their notices, with the RISC OS changes under `__riscos__`. The port's files are under the GNU
-General Public License version 2 (`yquake2/LICENSE`).
+General Public License version 2 (`LICENSE`; `yquake2/LICENSE` lists the licences of the
+software Yamagi Quake II includes).
 
 ## Getting the game data
 
@@ -174,4 +175,4 @@ icon is clicked (20.3.5-31 only brings an open one to the front).
 
 RISC OS port, copyright David Sharp 2026: the files under `riscos/` and
 `yquake2/src/backends/riscos/`. Yamagi Quake II's own files keep their notices. GPL 2
-(`yquake2/LICENSE`).
+(`LICENSE`, and `yquake2/LICENSE` for what Yamagi Quake II includes).
