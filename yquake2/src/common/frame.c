@@ -239,6 +239,10 @@ void Qcommon_ExecConfigs(qboolean gameStartUp)
 	Cbuf_AddText("exec yq2.cfg\n");
 	Cbuf_AddText("exec config.cfg\n");
 	Cbuf_AddText("exec autoexec.cfg\n");
+#ifdef __riscos__
+	/* game pad bindings for buttons left unbound, once (cl_keyboard.c) */
+	Cbuf_AddText("riscos_paddefaults\n");
+#endif
 
 	if (gameStartUp)
 	{

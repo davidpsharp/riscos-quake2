@@ -2432,6 +2432,7 @@ ControlsResetDefaultsFunc(void *unused)
 	   go on Insert (David's convention) and Print, as PNG */
 	Cbuf_AddText("bind INS \"screenshot png\"\n");
 	Cbuf_AddText("bind PRINT \"screenshot png\"\n");
+	Cbuf_AddText("riscos_paddefaults force\n");
 #endif
 	Cbuf_AddText("exec yq2.cfg\n");
 	Cbuf_Execute();

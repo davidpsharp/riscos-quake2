@@ -1208,6 +1208,53 @@ Key_Bindlist_f(void)
 	}
 }
 
+#ifdef __riscos__
+/*
+ * RISC OS: default bindings for a game pad (Yamagi ships none, so A, B, X, Y and the
+ * shoulders did nothing). Each is given only to a button nothing is bound to, so the
+ * player's own choices stay. "riscos_paddefaults" does it once (the archived cvar of the
+ * same name marks it done, so it reaches configs saved by earlier versions);
+ * "riscos_paddefaults force" (Controls, reset defaults) does it again.
+ */
+static void
+Key_RISCOSPadDefaults_f(void)
+{
+	static const char *pad[][2] = {
+		{"TRIG_RIGHT", "+attack"},
+		{"TRIG_LEFT", "+speed"},
+		{"SHOULDR_RIGHT", "weapnext"},
+		{"SHOULDR_LEFT", "weapprev"},
+		{"BTN_SOUTH", "+moveup"},	/* A: jump */
+		{"BTN_EAST", "+movedown"},	/* B: crouch */
+		{"BTN_WEST", "invuse"},		/* X: use the selected item */
+		{"BTN_NORTH", "inven"},		/* Y: inventory */
+		{"DP_LEFT", "invprev"},
+		{"DP_RIGHT", "invnext"},
+		{"BTN_BACK", "cmd help"},	/* the mission computer, as F1 */
+	};
+	cvar_t *done = Cvar_Get("riscos_paddefaults", "0", CVAR_ARCHIVE);
+	qboolean force = Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "force");
+	size_t i;
+
+	if (done->value >= 1 && !force)
+	{
+		return;
+	}
+
+	for (i = 0; i < sizeof(pad) / sizeof(pad[0]); i++)
+	{
+		int k = Key_StringToKeynum((char *)pad[i][0]);
+
+		if (k >= 0 && (!keybindings[k] || !keybindings[k][0]))
+		{
+			Key_SetBinding(k, (char *)pad[i][1]);
+		}
+	}
+
+	Cvar_Set("riscos_paddefaults", "1");
+}
+#endif
+
 void
 Key_Init(void)
 {
@@ -1277,6 +1324,9 @@ Key_Init(void)
 
 	/* register our functions */
 	Cmd_AddCommand("bind", Key_Bind_f);
+#ifdef __riscos__
+	Cmd_AddCommand("riscos_paddefaults", Key_RISCOSPadDefaults_f);
+#endif
 	Cmd_AddCommand("unbind", Key_Unbind_f);
 	Cmd_AddCommand("unbindall", Key_Unbindall_f);
 	Cmd_AddCommand("bindlist", Key_Bindlist_f);
