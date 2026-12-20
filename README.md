@@ -5,7 +5,7 @@ Version 0.1.13 (20 Dec 2026), the first release.
 A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) (an enhanced Quake II engine) to
 RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the application
 `!YQuake2`. It draws with OpenGL 1.4 from [riscos-mesa](https://github.com/adyoull/riscos-mesa)
-(Andy Youll's !MesaLibs) on the GPU through RISC3D (a Pi 4's V3D, or RoMac on a Mac), and with
+(Andy Youll's !MesaLibs) on the GPU through RISC3D (a Pi 4's V3D), and with
 Quake II's own software renderer elsewhere, which is quicker there than OpenGL drawn by the
 processor.
 
@@ -13,7 +13,7 @@ It plays: id's free demo (it offers to download it) and the full game (Steam or 
 music from Ogg files, in a desktop window or full screen (Alt+Return switches), with mouse and
 keyboard or a USB pad. An icon-bar launcher stays on the icon bar while you play. On a Pi 4's
 GPU the demo's timedemo runs at about 250 frames a second in a 640x480 window and 163 full
-screen at 1280x800; RoMac does 465 to 494 in a window. A Pi 3 draws in software at about 35 at
+screen at 1280x800. A Pi 3 draws in software at about 35 at
 640x480 (65 at 320x240), and a Pi 2 at 22 (42) ([Status](#status-18-dec-2026-the-demos-q2demo1dm2-timedemo-uncapped)).
 
 Home page: https://davidsharp.com/riscos/quake2/
@@ -112,10 +112,10 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
   renderer (GL on riscos-mesa in software is about 20 times slower than it).
 - `src/common/frame.c`: the port's version in the log.
 - `src/common/filesystem.c`: fewer opens of files that aren't there, as each costs a millisecond
-  or more on RISC OS (much more on RoMac's host file system): folders found missing are
+  or more on RISC OS (much more on a host file system): folders found missing are
   remembered (forgotten when the game makes one, or a map starts), names aren't retried in lower
   case, only the numbered paks that are listed are opened, and a closed file's handle on a pak is
-  kept for the next file in it. A level's load went from 10.8 s to 1.1 s on RoMac.
+  kept for the next file in it. A level's load went from 10.8 s to 1.1 s on a host file system.
 - `src/server/sv_send.c`, `sv_main.c`, `sv_user.c`: a demo's signon (up to its `precache`) is
   sent as fast as frames go, not one message each 100 ms (0.5 s less black screen).
 - `src/client/cl_screen.c`: the loading plaque while the first demo loads (upstream shows nothing),
@@ -152,8 +152,6 @@ turn it off.
 |---|---|---|
 | Pi 4, OpenGL 1 on the GPU (RISC3D, V3D) | 640x480 window | 256 |
 | Pi 4, OpenGL 1 on the GPU | 1280x800 full screen | 163 |
-| RoMac (M3 Pro), OpenGL 1 through RISC3D | 640x480 window | 465-494 |
-| RoMac, OpenGL 1 through RISC3D | 1280x720 full screen | 277 |
 | Pi 4, software renderer | 640x480 window | 79 |
 | Pi 3, software renderer (0.1.6) | 640x480 window | 34.5 |
 | Pi 3, software renderer (0.1.6) | 640x480 full screen (mode change) | 36.3 |
@@ -162,10 +160,9 @@ turn it off.
 | Pi 2, software renderer | 320x240 window | 42 |
 | Pi 4, OpenGL 1 on riscos-mesa in software | 640x480 | 4.3 |
 
-The RoMac figures are 0.1.3's: the demo was also waiting on file opens while it played (they
-were 294 and about 210); the Pi's are 0.1.1's. Full screen is a window over the desktop (Andy's SDL hint), not a mode change. GL1's
+The Pi's figures are 0.1.1's. Full screen is a window over the desktop (Andy's SDL hint), not a mode change. GL1's
 `gl1_tilerendering` is on by default on the Pi's V3D (lightmap copies, so texture updates don't
-wait for the GPU). The demo download was tested on RoMac and a Pi 3. Not done yet: USB pads
+wait for the GPU). The demo download was tested on a Pi 3. Not done yet: USB pads
 (riscospads). Alt+Return (0.1.5; 0.1.1's only set `vid_fullscreen`, which the renderers apply
 only at a `vid_restart`) works, also in the attract demo, where Yamagi treats every other key as
 Escape (the modifiers no longer). The close icon ends the game, but the app stays on the icon bar (0.1.6): as dhewm3's, !Run

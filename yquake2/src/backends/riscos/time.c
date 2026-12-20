@@ -5,7 +5,7 @@
  * centiseconds, too coarse for Quake II's frame timing. The HAL's counter 0
  * counts down from its period to 0 once a centisecond, so the monotonic
  * centisecond count plus how far the counter has got gives microseconds.
- * Where there's no counter 0 (RoMac), it's centiseconds as before.
+ * Where there's no counter 0 (some emulators), it's centiseconds as before.
  * From riscos-quake3's sys_unix.c.
  */
 

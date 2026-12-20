@@ -3,8 +3,8 @@
  *
  * Whether OpenGL will be drawn by a GPU. riscos-mesa draws in software
  * unless RISC3D has a driver: RISC3D_Info gives its name (r3 0: none) and
- * flags (r4 bit 1: it draws in software too, as RoMac's does without a host
- * GPU). As riscos-mesa decides, RISC3D$Disable or LIBGL_ALWAYS_SOFTWARE set
+ * flags (r4 bit 1: it draws in software too, as an emulator's may without a
+ * host GPU). As riscos-mesa decides, RISC3D$Disable or LIBGL_ALWAYS_SOFTWARE set
  * means software. From riscos-quake3's riscos_gpu.h.
  *
  * Quake II's OpenGL renderer on riscos-mesa in software is far slower than

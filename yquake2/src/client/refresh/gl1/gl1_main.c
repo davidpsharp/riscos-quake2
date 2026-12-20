@@ -1285,7 +1285,7 @@ R_Register(void)
 #ifdef __riscos__
 	/* RISC OS: -1 (the default) means on for the Raspberry Pi's V3D (tile based;
 	   a Pi 4 at 1280x800: 121 -> 163 fps, as dynamic lightmaps no longer wait
-	   for the GPU), off elsewhere (RoMac: no gain) */
+	   for the GPU), off elsewhere (no gain) */
 	gl1_tilerendering = ri.Cvar_Get("gl1_tilerendering", "-1", CVAR_ARCHIVE);
 #else
 	gl1_tilerendering = ri.Cvar_Get("gl1_tilerendering", "0", CVAR_ARCHIVE);
