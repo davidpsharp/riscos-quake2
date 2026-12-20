@@ -19,6 +19,12 @@ icon instead of downloading it.
 
 For the full game, copy its baseq2 folder's files (pak0.pak, pak1.pak,
 pak2.pak and any others; GOG or Steam) into !YQuake2.baseq2.
+
+Music: Quake II's music is CD audio, which isn't read; the GOG and Steam
+releases have it as Ogg files. Copy them into !YQuake2.baseq2.music: GOG's
+music folder (Track02.ogg to Track21.ogg), or the Steam re-release's
+rerelease.baseq2.music (track02.ogg and on; Steam's original 3.20 folder has
+none). ogg_volume in the console sets its volume.
 Settings, saved games, screenshots and the log go in
 <Choices$Write>.YQuake2.baseq2 (usually !Boot.Choices.YQuake2), so they
 survive an upgrade. Those kept in !YQuake2.baseq2 by 0.1.3 and earlier are
