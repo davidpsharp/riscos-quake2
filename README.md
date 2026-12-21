@@ -60,9 +60,10 @@ software Yamagi Quake II includes).
   tracks in `!YQuake2.baseq2.music`: GOG's `music` folder, or Steam's `rerelease/baseq2/music`.
 - **The mission packs and CTF:** copy `pak0.pak` (and `video`, for the cutscenes) from the full
   game's `xatrix` (The Reckoning), `rogue` (Ground Zero) and `ctf` folders into folders of the
-  same names in `!YQuake2`, then choose the game from the icon bar menu (shaded until its data is
-  there), or start it with `+set game xatrix` (`rogue`, `ctf`). They need the full game's
-  `baseq2` too.
+  same names in `!YQuake2`, then tick the game in the icon bar menu (shaded until its data is
+  there) and click the icon to play it; the window's title names the pack. Quake II (original) is
+  ticked each time `!YQuake2` is run. Or start it with `+set game xatrix` (`rogue`, `ctf`). They
+  need the full game's `baseq2` too.
 
 ## Playing
 

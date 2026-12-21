@@ -325,10 +325,16 @@ int RI_InitContext(void* win)
 	vid_gamma->modified = true;
 
 	// Window title - set here so we can display renderer name in it.
-	char title[40] = {0};
+	char title[80] = {0};
 
 #ifdef YQ2_GL1_GLES
 	snprintf(title, sizeof(title), "Yamagi Quake II %s - OpenGL ES 1.0", YQ2VERSION);
+#elif defined(__riscos__)
+	{	/* RISC OS: and the mission pack being played */
+		const char *pack = RISCOS_GameTitle(ri.Cvar_Get("game", "", 0)->string);
+		snprintf(title, sizeof(title), "Yamagi Quake II %s - %s%sOpenGL 1.4", TITLE_VERSION,
+			pack ? pack : "", pack ? " - " : "");
+	}
 #else
 	snprintf(title, sizeof(title), "Yamagi Quake II %s - OpenGL 1.4", TITLE_VERSION);
 #endif

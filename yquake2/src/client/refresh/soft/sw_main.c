@@ -2131,7 +2131,7 @@ int vid_buffer_width = 0;
 static int
 RE_InitContext(void *win)
 {
-	char title[40] = {0};
+	char title[80] = {0};
 
 	if (win == NULL)
 	{
@@ -2142,7 +2142,15 @@ RE_InitContext(void *win)
 	window = (SDL_Window *)win;
 
 	/* Window title - set here so we can display renderer name in it */
+#ifdef __riscos__
+	{	/* RISC OS: and the mission pack being played */
+		const char *pack = RISCOS_GameTitle(ri.Cvar_Get("game", "", 0)->string);
+		snprintf(title, sizeof(title), "Yamagi Quake II %s - %s%sSoft Render", TITLE_VERSION,
+			pack ? pack : "", pack ? " - " : "");
+	}
+#else
 	snprintf(title, sizeof(title), "Yamagi Quake II %s - Soft Render", TITLE_VERSION);
+#endif
 	SDL_SetWindowTitle(window, title);
 
 #ifdef __riscos__

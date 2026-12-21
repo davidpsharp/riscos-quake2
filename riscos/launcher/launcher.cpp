@@ -1,7 +1,7 @@
 /*
  * Yamagi Quake II for RISC OS: the launcher (!YQuake2.Launcher), which !Run always runs.
  *
- * A small desktop task with the icon on the icon bar (menu: Info, Help, Quit), as dhewm3's. With
+ * A small desktop task with the icon on the icon bar (menu: Info, Help, the games, Quit), as dhewm3's. With
  * game data (baseq2.pak0/pak) it starts the game at once, through the Obey file Game. While the
  * game runs it has SDL's icon, so this one goes; when the game quits (its close icon included),
  * this icon comes back, and a click on it starts the game again. Without data it offers at once
@@ -191,9 +191,10 @@ void Create_Info_Window(void)
 	}
 }
 
-// Info, Help, then the mission packs and CTF (shaded without their data, or baseq2's), Quit.
+// Info, Help, then the games (the original, the mission packs and CTF: the one ticked is the
+// one a click on the icon starts; a pack is shaded without its data, or baseq2's), Quit.
 // The items' text is indirected, as "Capture The Flag" is longer than a menu item holds.
-enum { MenuInfo, MenuHelp, MenuReckoning, MenuGroundZero, MenuCTF, MenuQuit, MenuItems };
+enum { MenuInfo, MenuHelp, MenuOriginal, MenuReckoning, MenuGroundZero, MenuCTF, MenuQuit, MenuItems };
 
 struct MenuItem {
 	unsigned flags;
@@ -218,6 +219,9 @@ Mod const Mods[] = {
 	{MenuGroundZero, "Ground Zero", "rogue"},
 	{MenuCTF, "Capture The Flag", "ctf"},
 };
+// The game a click on the icon starts: the original (nullptr) until another is ticked, and again
+// each time !YQuake2 is run
+Mod const * Chosen = nullptr;
 
 bool Has_Game_Data(void);
 bool Has_Mod_Data(char const * dir);
@@ -228,7 +232,7 @@ void Build_Menu(void)
 	strncpy(Menu.title, AppName, sizeof(Menu.title));
 	Menu.colours[0] = 7; Menu.colours[1] = 2; Menu.colours[2] = 7; Menu.colours[3] = 0;
 	Menu.height = 44;
-	static char const * names[MenuItems] = {"Info", "Help", "", "", "", "Quit"};
+	static char const * names[MenuItems] = {"Info", "Help", "Quake II (original)", "", "", "", "Quit"};
 	for (Mod const & m : Mods) {
 		names[m.item] = m.name;
 	}
@@ -244,8 +248,12 @@ void Build_Menu(void)
 	for (Mod const & m : Mods) {
 		if (!Has_Game_Data() || !Has_Mod_Data(m.dir)) {
 			Menu.items[m.item].icon_flags |= 0x00400000;	// shaded
+			if (Chosen == &m) {
+				Chosen = nullptr;	// its data has gone
+			}
 		}
 	}
+	Menu.items[Chosen ? Chosen->item : MenuOriginal].flags |= 0x01;	// ticked
 	Menu.width = longest * 16 + 16;
 	Menu.items[MenuHelp].flags = 0x02;	// a dotted line after
 	Menu.items[MenuCTF].flags = 0x02;
@@ -1409,7 +1417,8 @@ void Start_Game(void)
 	if (GameTask != 0 || GameStarting) {
 		return;
 	}
-	std::string command = "Run " + Os_Variable("YQuake2$Dir") + ".Game " + GameArgs;
+	std::string command = "Run " + Os_Variable("YQuake2$Dir") + ".Game " +
+		(Chosen ? std::string("+set game ") + Chosen->dir + " " : std::string()) + GameArgs;
 	fprintf(stderr, "launcher: starting the game: %s\n", command.c_str());
 	GameStarting = true;
 	_kernel_swi_regs regs;
@@ -1575,10 +1584,12 @@ void Poll_Loop(void)
 				if (block[0] == MenuHelp) {
 					Open_Help();
 				}
+				if (block[0] == MenuOriginal) {
+					Chosen = nullptr;
+				}
 				for (Mod const & m : Mods) {
-					if (block[0] == m.item && GameTask == 0 && !GameStarting) {
-						GameArgs = std::string("+set game ") + m.dir + " ";
-						Start_Game();
+					if (block[0] == m.item && Has_Game_Data() && Has_Mod_Data(m.dir)) {
+						Chosen = &m;	// a click on the icon starts it
 					}
 				}
 				{

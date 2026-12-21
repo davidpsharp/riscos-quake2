@@ -29,4 +29,15 @@ void RISCOS_DiscKeepAwake(void);
 void RISCOS_DiscKeepAwakeClose(void);
 void RISCOS_SetFileType(const char *path, int type);
 
+/* The name of the mission pack or add-on a game folder holds, for the window's title (NULL for
+   baseq2 and the others) */
+static inline const char *RISCOS_GameTitle(const char *game)
+{
+	if (game == NULL) return NULL;
+	if (strcmp(game, "xatrix") == 0) return "The Reckoning";
+	if (strcmp(game, "rogue") == 0) return "Ground Zero";
+	if (strcmp(game, "ctf") == 0) return "Capture The Flag";
+	return NULL;
+}
+
 #endif

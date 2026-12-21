@@ -36,9 +36,10 @@ are built in; they need their data from your copy of the full game (GOG or
 Steam's original version), as well as the full game's baseq2. Copy each
 folder's pak0.pak, and its video folder for the cutscenes, into a folder of
 the same name in !YQuake2: xatrix (The Reckoning), rogue (Ground Zero) and
-ctf (Capture The Flag). Then choose the game from the icon bar menu (it's
-shaded until its data is there), or start !YQuake2 with +set game xatrix,
-rogue or ctf.
+ctf (Capture The Flag). Then tick the game in the icon bar menu (it's
+shaded until its data is there) and click the icon to play it; the window's
+title shows which. Quake II (original) is ticked each time !YQuake2 is run.
+Or start !YQuake2 with +set game xatrix, rogue or ctf.
 
 Settings, saved games, screenshots and the log go in
 <Choices$Write>.YQuake2.baseq2 (usually !Boot.Choices.YQuake2; a mission
