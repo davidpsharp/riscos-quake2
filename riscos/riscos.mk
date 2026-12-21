@@ -71,7 +71,11 @@ $(MODDIR)/ref_soft.o : $(REFSOFT_OBJS)
 	${Q}$(CC) -r -nostdlib $(REFSOFT_OBJS) -o $@.r
 	${Q}$(LINKMOD) ref_soft GetRefAPI $@.r $@
 
-MODULE_OBJS := $(MODDIR)/game.o $(MODDIR)/ref_gl1.o $(MODDIR)/ref_soft.o
+# The mission packs' and CTF's game code, from Yamagi's repos (../xatrix, ../rogue,
+# ../ctf), built by riscos/mod.mk with their own Makefiles' object lists.
+MISSION_MODS := xatrix rogue ctf
+MODULE_OBJS := $(MODDIR)/game.o $(MODDIR)/ref_gl1.o $(MODDIR)/ref_soft.o \
+	$(patsubst %,$(MODDIR)/%.o,$(MISSION_MODS))
 
 # SDL 2 and Mesa from !MesaLibs (riscos-mesa's devkit lib/shared), in riscos-quake3's
 # order; zlib and the rest linked in.
@@ -84,6 +88,10 @@ RISCOS_LIBS := -rdynamic -Wl,-rpath-link=$(MIXED_STUBS) \
 .PHONY: riscos
 riscos:
 	${Q}mkdir -p $(BINDIR)
+	for m in $(MISSION_MODS); do \
+		$(MAKE) -C ../$$m -f ../riscos/mod.mk MOD=$$m \
+			OBJS_VAR=$$(echo $$m | tr a-z A-Z)_OBJS riscos-mod || exit 1; \
+	done
 	$(MAKE) -f ../riscos/riscos.mk $(BINDIR)/quake2-riscos
 
 $(BINDIR)/quake2-riscos : CFLAGS += -Wno-unused-result

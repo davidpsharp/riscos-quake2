@@ -3,8 +3,9 @@
  *
  * =======================================================================
  *
- * The game (game.so) and the renderers (ref_gl1.so, ref_soft.so), linked
- * into the program.
+ * The game (game.so), the mission packs' and CTF's game code (named by their
+ * game folders: xatrix, rogue, ctf) and the renderers (ref_gl1.so,
+ * ref_soft.so), linked into the program.
  *
  * RISC OS has no dlopen for a program like this, so riscos/riscos.mk links
  * each module -r into one relocatable object and riscos/link-module.sh hides
@@ -30,6 +31,9 @@
 	extern char __start_q2_##m##_bss[], __stop_q2_##m##_bss[];
 
 RISCOS_MODULE_EXTERNS(game, GetGameAPI)
+RISCOS_MODULE_EXTERNS(xatrix, GetGameAPI)
+RISCOS_MODULE_EXTERNS(rogue, GetGameAPI)
+RISCOS_MODULE_EXTERNS(ctf, GetGameAPI)
 RISCOS_MODULE_EXTERNS(ref_gl1, GetRefAPI)
 RISCOS_MODULE_EXTERNS(ref_soft, GetRefAPI)
 
@@ -49,6 +53,9 @@ typedef struct
 
 static riscos_module_t riscos_modules[] = {
 	RISCOS_MODULE(game, GetGameAPI),
+	RISCOS_MODULE(xatrix, GetGameAPI), /* The Reckoning */
+	RISCOS_MODULE(rogue, GetGameAPI),  /* Ground Zero */
+	RISCOS_MODULE(ctf, GetGameAPI),    /* Capture The Flag */
 	RISCOS_MODULE(ref_gl1, GetRefAPI),
 	RISCOS_MODULE(ref_soft, GetRefAPI),
 };
@@ -87,6 +94,17 @@ qboolean
 RISCOS_HasModule(const char *path)
 {
 	return RISCOS_FindModule(path) != NULL;
+}
+
+/*
+ * Whether name (a game folder's) has game code of its own linked in
+ */
+qboolean
+RISCOS_HasGameModule(const char *name)
+{
+	riscos_module_t *m = RISCOS_FindModule(name);
+
+	return m && !strcmp(m->entryName, "GetGameAPI");
 }
 
 /*

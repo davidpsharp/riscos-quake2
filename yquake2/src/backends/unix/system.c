@@ -462,8 +462,21 @@ Sys_GetGameAPI(void *parms)
 	Com_Printf("Loading library: %s\n", gamename);
 
 #ifdef __riscos__
-	/* RISC OS: the game is linked into the program (riscos/modules.c) */
-	GetGameAPI = (fnAPI)RISCOS_LoadModule(gamename, "GetGameAPI", &game_library);
+	/* RISC OS: the game code is linked into the program (riscos/modules.c):
+	   a mission pack's or CTF's by its game folder's name (xatrix, rogue,
+	   ctf), anything else baseq2's, as a mod without a game.so of its own */
+	{
+		const char *dir = FS_Gamedir();
+		const char *slash = strrchr(dir, '/');
+		const char *mod = slash ? slash + 1 : dir;
+
+		if (!RISCOS_HasGameModule(mod))
+		{
+			mod = gamename;
+		}
+
+		GetGameAPI = (fnAPI)RISCOS_LoadModule(mod, "GetGameAPI", &game_library);
+	}
 
 	if (!GetGameAPI)
 	{

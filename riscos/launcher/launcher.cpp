@@ -191,42 +191,74 @@ void Create_Info_Window(void)
 	}
 }
 
+// Info, Help, then the mission packs and CTF (shaded without their data, or baseq2's), Quit.
+// The items' text is indirected, as "Capture The Flag" is longer than a menu item holds.
+enum { MenuInfo, MenuHelp, MenuReckoning, MenuGroundZero, MenuCTF, MenuQuit, MenuItems };
+
+struct MenuItem {
+	unsigned flags;
+	int submenu;
+	unsigned icon_flags;
+	char const * text;
+	char const * validation;
+	int length;
+};
+
 struct {
 	char title[12];
 	unsigned char colours[4];
 	int width, height, gap;
-	struct {
-		unsigned flags;
-		int submenu;
-		unsigned icon_flags;
-		char text[12];
-	} items[3];
+	MenuItem items[MenuItems];
 } Menu;
 
-enum { MenuInfo, MenuHelp, MenuQuit };
+// A mission pack or add-on: its menu entry and the game folder it needs (with pak0.pak).
+struct Mod { int item; char const * name; char const * dir; };
+Mod const Mods[] = {
+	{MenuReckoning, "The Reckoning", "xatrix"},
+	{MenuGroundZero, "Ground Zero", "rogue"},
+	{MenuCTF, "Capture The Flag", "ctf"},
+};
+
+bool Has_Game_Data(void);
+bool Has_Mod_Data(char const * dir);
 
 void Build_Menu(void)
 {
 	memset(&Menu, 0, sizeof(Menu));
 	strncpy(Menu.title, AppName, sizeof(Menu.title));
 	Menu.colours[0] = 7; Menu.colours[1] = 2; Menu.colours[2] = 7; Menu.colours[3] = 0;
-	Menu.width = 128;
 	Menu.height = 44;
-	char const * names[3] = {"Info", "Help", "Quit"};
-	for (int i = 0; i < 3; i++) {
-		Menu.items[i].submenu = i == MenuInfo ? InfoWindow : -1;
-		Menu.items[i].icon_flags = 0x07000021;
-		strncpy(Menu.items[i].text, names[i], sizeof(Menu.items[i].text));
+	static char const * names[MenuItems] = {"Info", "Help", "", "", "", "Quit"};
+	for (Mod const & m : Mods) {
+		names[m.item] = m.name;
 	}
+	int longest = 0;
+	for (int i = 0; i < MenuItems; i++) {
+		Menu.items[i].submenu = i == MenuInfo ? InfoWindow : -1;
+		Menu.items[i].icon_flags = 0x07000121;	// text, filled, indirected
+		Menu.items[i].text = names[i];
+		Menu.items[i].validation = (char const *)-1;
+		Menu.items[i].length = strlen(names[i]) + 1;
+		longest = std::max(longest, (int)strlen(names[i]));
+	}
+	for (Mod const & m : Mods) {
+		if (!Has_Game_Data() || !Has_Mod_Data(m.dir)) {
+			Menu.items[m.item].icon_flags |= 0x00400000;	// shaded
+		}
+	}
+	Menu.width = longest * 16 + 16;
+	Menu.items[MenuHelp].flags = 0x02;	// a dotted line after
+	Menu.items[MenuCTF].flags = 0x02;
 	Menu.items[MenuQuit].flags = 0x80;	// the last item
 }
 
 void Open_Menu(int mouse_x)
 {
+	Build_Menu();	// again, for the mission packs' data
 	_kernel_swi_regs regs;
 	regs.r[1] = (int)&Menu;
 	regs.r[2] = mouse_x - 64;
-	regs.r[3] = 96 + 3 * 44;
+	regs.r[3] = 96 + MenuItems * 44 + 2 * 24;
 	Swi(Wimp_CreateMenu, regs);
 }
 
@@ -350,6 +382,12 @@ double File_Size(char const * relative)
 bool Has_Game_Data(void)
 {
 	return File_Size(Pk4Name) > 0;
+}
+
+// A mission pack's or add-on's folder in the app (xatrix, rogue, ctf), with its pak0
+bool Has_Mod_Data(char const * dir)
+{
+	return File_Size((std::string(dir) + "/pak0.pak").c_str()) > 0;
 }
 
 // Free space on the disc holding !YQuake2, in bytes (-1: unknown). YQuake2$TestFree (MB) pretends.
@@ -1536,6 +1574,12 @@ void Poll_Loop(void)
 				}
 				if (block[0] == MenuHelp) {
 					Open_Help();
+				}
+				for (Mod const & m : Mods) {
+					if (block[0] == m.item && GameTask == 0 && !GameStarting) {
+						GameArgs = std::string("+set game ") + m.dir + " ";
+						Start_Game();
+					}
 				}
 				{
 					int pointer[5];

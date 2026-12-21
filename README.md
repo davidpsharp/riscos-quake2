@@ -1,6 +1,6 @@
 # Yamagi Quake II for RISC OS
 
-Version 0.1.13 (20 Dec 2026), the first release.
+Version 0.1.14 (21 Dec 2026): the mission packs, Capture The Flag, and multiplayer.
 
 A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) (an enhanced Quake II engine) to
 RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the application
@@ -9,8 +9,9 @@ RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the applic
 Quake II's own software renderer elsewhere, which is quicker there than OpenGL drawn by the
 processor.
 
-It plays: id's free demo (it offers to download it) and the full game (Steam or GOG), with
-music from Ogg files, in a desktop window or full screen (Alt+Return switches), with mouse and
+It plays: id's free demo (it offers to download it) and the full game (Steam or GOG), the
+mission packs The Reckoning and Ground Zero, and Capture The Flag, with music from Ogg files,
+multiplayer over a network (with other RISC OS machines or Quake II on other computers), in a desktop window or full screen (Alt+Return switches), with mouse and
 keyboard or a USB pad. An icon-bar launcher stays on the icon bar while you play. On a Pi 4's
 GPU the demo's timedemo runs at about 250 frames a second in a 640x480 window and 163 full
 screen at 1280x800. A Pi 3 draws in software at about 35 at
@@ -34,6 +35,8 @@ game), and the full game's city1 in a window on the desktop, with the icon on th
 
 - `yquake2/`: Yamagi Quake II at upstream commit 9b5b3002 (18 Dec 2026, 8.71pre), with the RISC OS
   changes under `__riscos__`, and a RISC OS backend, `src/backends/riscos/`.
+- `xatrix/`, `rogue/`, `ctf/`: the game code of The Reckoning, Ground Zero and Capture The Flag,
+  from Yamagi's repos (XATRIX_2_18, ROGUE_2_17, CTF_1_14, 18 Dec 2026), unchanged.
 - `riscos/`: the cross-build (Docker image from riscos-quake3's: riscos-crossdev 1.11 with
   riscos-mesa's 20.3.5-28 devkit), the module linking, the icon-bar launcher (`launcher/`) and
   the application (`app/!YQuake2`).
@@ -54,6 +57,11 @@ software Yamagi Quake II includes).
 - **The full game:** copy `pak0.pak` to `pak2.pak` from the game's `baseq2` folder (Steam: the
   original version's, not the rerelease folder) into `!YQuake2.baseq2`. For music, put the Ogg
   tracks in `!YQuake2.baseq2.music`: GOG's `music` folder, or Steam's `rerelease/baseq2/music`.
+- **The mission packs and CTF:** copy `pak0.pak` (and `video`, for the cutscenes) from the full
+  game's `xatrix` (The Reckoning), `rogue` (Ground Zero) and `ctf` folders into folders of the
+  same names in `!YQuake2`, then choose the game from the icon bar menu (shaded until its data is
+  there), or start it with `+set game xatrix` (`rogue`, `ctf`). They need the full game's
+  `baseq2` too.
 
 ## Playing
 
@@ -66,13 +74,16 @@ software Yamagi Quake II includes).
 - **Screenshots:** Insert or Print Screen saves a PNG in `<Choices$Write>.YQuake2.baseq2.scrnshot`
   (F12 belongs to the desktop).
 - **The frame counter** is on by default; `cl_showfps 0` in the console hides it.
+- **Multiplayer:** Multiplayer, Start Network Server hosts a game; Join Network Server lists the
+  games on the local network, or `connect <address>` in the console joins one (UDP port 27910).
+  Everyone needs the map: the demo has demo1 to demo3. Tested: a Pi 4 hosting with a Pi 3
+  joining from the list and by address, and both Pis joining Yamagi's dedicated server on macOS
+  (protocol 34, so other Quake II 3.20-compatible servers and clients should work too).
 - **Renderer:** `vid_renderer soft` (or `gl1`) then `vid_restart` switches while it runs.
 - Settings and saved games go in `<Choices$Write>.YQuake2`, so they survive an upgrade.
 
 ## Known issues
 
-- The mission packs (The Reckoning, Ground Zero) don't run yet: their game code isn't linked in.
-- Multiplayer hasn't been tried.
 - Closing the window ends the game (the launcher stays on the icon bar): Andy's SDL can't reopen
   a hidden window yet.
 
@@ -89,7 +100,11 @@ no `dlopen` for a program like this, so the game (`game.so`) and the renderers (
 `ref_soft`) are linked into the program: each is linked `-r`, everything but its entry point is
 hidden and renamed (`riscos/link-module.sh`), and `src/backends/riscos/modules.c` hands them out
 in place of `dlopen`, resetting each module's data at every load as a fresh `dlopen` would
-(riscos-rtcw's method).
+(riscos-rtcw's method). The mission packs' and CTF's game code is built the same way by
+`riscos/mod.mk` (with their own Makefiles' object lists) as modules named after their game
+folders (`xatrix`, `rogue`, `ctf`); `system.c` picks the game folder's module, else baseq2's. Each
+copy of the game code has Yamagi's 16 MB random-number table, so the program's zeroed data is
+about 98 MB (`Game`'s WimpSlot).
 
 It's a riscos-crossdev mixed program, as riscos-quake3's: UnixLib is linked in; SDL 2 and
 riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
@@ -100,7 +115,7 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
   `calloc` blocks in place of `mmap`), `time.c` (a microsecond clock from HAL counter 0;
   UnixLib's counts centiseconds), `gpu.c` (whether RISC3D has a GPU driver), `crash.c` (registers
   on a crash).
-- `src/backends/unix/system.c`: the game and renderers from `modules.c`; the clock; the home
+- `src/backends/unix/system.c`: the game (by game folder) and renderers from `modules.c`; the clock; the home
   folder from `YQuake2$Home` (Choices).
 - `src/backends/riscos/disc.c`: keeps a Pi's SD card awake (it dozes after about a second idle,
   and the next read then costs 80-350 ms, a hitch whenever a sound or model loads in play): every
