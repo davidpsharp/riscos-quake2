@@ -16,8 +16,8 @@ If "<YQuake2$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 RMLoad <YQuake2$Dir>
 
 Dir <YQuake2$Dir>
 | The heap is a dynamic area, so the slot only holds the program: its code and
-| zero-initialised data (about 98 MB: each of the four games' code, baseq2's, the
-| mission packs' and CTF's, has a 16 MB random-number table), all of which an ELF
-| program's slot must hold.
-WimpSlot -min 100000K -max 100000K
+| zero-initialised data (about 47 MB, with the mission packs' and CTF's code; the
+| linked-in games share one random-number table), all of which an ELF program's
+| slot must hold.
+WimpSlot -min 50000K -max 50000K
 Run <YQuake2$Dir>.!RunImage -datadir . %*0 >/<YQuake2$Dir>/stdout 2>/<YQuake2$Dir>/stderr

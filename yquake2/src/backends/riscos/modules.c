@@ -19,6 +19,7 @@
  * =======================================================================
  */
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -50,6 +51,10 @@ typedef struct
 #define RISCOS_MODULE(m, entry) { #m, #entry, (void *)m##_##entry, \
 	__start_q2_##m##_data, __stop_q2_##m##_data, \
 	__start_q2_##m##_bss, __stop_q2_##m##_bss, NULL, false }
+
+/* The game's random-number table (rand.c's QARY, 16 MB), shared by the linked-in
+   games, as only one runs at a time; the engine keeps its own, as upstream. */
+uint64_t riscos_game_qary[0x200000];
 
 static riscos_module_t riscos_modules[] = {
 	RISCOS_MODULE(game, GetGameAPI),

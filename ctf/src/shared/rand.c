@@ -20,7 +20,16 @@
 #define XS (xs ^= (xs << 13), xs ^= (xs >> 17), xs ^= (xs << 43))
 #define KISS (B64MWC() + CNG + XS)
 
+#if defined(__riscos__) && defined(RISCOS_GAME_MODULE)
+/* RISC OS: the game code (baseq2's, the mission packs' and CTF's) is linked
+   into the program, and only one runs at a time, so they share one table
+   (src/backends/riscos/modules.c) rather than each having 16 MB of its own.
+   randk_seed() fills it each time a game starts, as upstream's. */
+extern uint64_t riscos_game_qary[QSIZE];
+#define QARY riscos_game_qary
+#else
 static uint64_t QARY[QSIZE];
+#endif
 static int j;
 static uint64_t carry;
 static uint64_t xs;

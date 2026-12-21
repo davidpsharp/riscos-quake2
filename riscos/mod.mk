@@ -18,7 +18,7 @@ LDFLAGS :=
 
 include Makefile
 
-override CFLAGS := $(filter-out -march=armv6k,$(CFLAGS))
+override CFLAGS := $(filter-out -march=armv6k,$(CFLAGS)) -DRISCOS_GAME_MODULE
 
 MODOUT := ../yquake2/build/release/modules/$(MOD).o
 LINKMOD := OBJCOPY=$(OBJCOPY) READELF=$(READELF) sh ../riscos/link-module.sh

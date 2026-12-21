@@ -53,6 +53,9 @@ REFSOFT_OBJS_ := $(filter-out src/backends/unix/shared/hunk.o,$(REFSOFT_OBJS_)) 
 MODDIR := $(BUILDDIR)/modules
 LINKMOD := OBJCOPY=$(OBJCOPY) READELF=$(READELF) sh ../riscos/link-module.sh
 
+# The game's rand.c uses the program's one game random-number table (modules.c).
+$(GAME_OBJS) : CFLAGS += -DRISCOS_GAME_MODULE
+
 $(MODDIR)/game.o : $(GAME_OBJS)
 	@echo "===> LD -r $@"
 	${Q}mkdir -p $(@D)

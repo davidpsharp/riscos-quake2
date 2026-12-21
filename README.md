@@ -36,7 +36,8 @@ game), and the full game's city1 in a window on the desktop, with the icon on th
 - `yquake2/`: Yamagi Quake II at upstream commit 9b5b3002 (18 Dec 2026, 8.71pre), with the RISC OS
   changes under `__riscos__`, and a RISC OS backend, `src/backends/riscos/`.
 - `xatrix/`, `rogue/`, `ctf/`: the game code of The Reckoning, Ground Zero and Capture The Flag,
-  from Yamagi's repos (XATRIX_2_18, ROGUE_2_17, CTF_1_14, 18 Dec 2026), unchanged.
+  from Yamagi's repos (XATRIX_2_18, ROGUE_2_17, CTF_1_14, 18 Dec 2026); the only change, under
+  `__riscos__`, is the shared random-number table in `src/shared/rand.c`.
 - `riscos/`: the cross-build (Docker image from riscos-quake3's: riscos-crossdev 1.11 with
   riscos-mesa's 20.3.5-28 devkit), the module linking, the icon-bar launcher (`launcher/`) and
   the application (`app/!YQuake2`).
@@ -76,9 +77,17 @@ software Yamagi Quake II includes).
 - **The frame counter** is on by default; `cl_showfps 0` in the console hides it.
 - **Multiplayer:** Multiplayer, Start Network Server hosts a game; Join Network Server lists the
   games on the local network, or `connect <address>` in the console joins one (UDP port 27910).
-  Everyone needs the map: the demo has demo1 to demo3. Tested: a Pi 4 hosting with a Pi 3
-  joining from the list and by address, and both Pis joining Yamagi's dedicated server on macOS
-  (protocol 34, so other Quake II 3.20-compatible servers and clients should work too).
+  Everyone needs the map: the demo has demo1 to demo3. Tested (0.1.14): a Pi 4 hosting deathmatch, co-op, Capture The Flag
+  and a Reckoning deathmatch with a Pi 3 joining (from the list and by address); both Pis joining
+  Yamagi's dedicated server on macOS; and a Mac completing the connection handshake with the Pi's
+  server (protocol 34, so other Quake II 3.20-compatible servers and clients should work too).
+  Not tested: a full game client on another computer joining a RISC OS server (macOS's Local
+  Network privacy stopped the Mac client), and play over the internet.
+- **The mission packs, tested (0.1.14, Pi 4, the Steam data):** every single-player level of The
+  Reckoning (18) and Ground Zero (18, with runit2-4 and rboss) loaded and ran for about 30 s with
+  god mode, all weapons and the gun firing; New Game, the cutscenes (The Reckoning's and Ground
+  Zero's intros), and saving and loading. Not played through by hand: the levels' own triggers
+  and the changes from one level to the next.
 - **Renderer:** `vid_renderer soft` (or `gl1`) then `vid_restart` switches while it runs.
 - Settings and saved games go in `<Choices$Write>.YQuake2`, so they survive an upgrade.
 
@@ -102,9 +111,11 @@ hidden and renamed (`riscos/link-module.sh`), and `src/backends/riscos/modules.c
 in place of `dlopen`, resetting each module's data at every load as a fresh `dlopen` would
 (riscos-rtcw's method). The mission packs' and CTF's game code is built the same way by
 `riscos/mod.mk` (with their own Makefiles' object lists) as modules named after their game
-folders (`xatrix`, `rogue`, `ctf`); `system.c` picks the game folder's module, else baseq2's. Each
-copy of the game code has Yamagi's 16 MB random-number table, so the program's zeroed data is
-about 98 MB (`Game`'s WimpSlot).
+folders (`xatrix`, `rogue`, `ctf`); `system.c` picks the game folder's module, else baseq2's. Yamagi's
+`rand.c` has a 16 MB random-number table in each copy of the game code: built with
+`RISCOS_GAME_MODULE` (game code only), the games' copies use one shared table in `modules.c`
+instead, as only one game runs at a time, so the program has two tables (the engine's and the
+game's) as upstream does, not five. Each game still seeds it when it starts.
 
 It's a riscos-crossdev mixed program, as riscos-quake3's: UnixLib is linked in; SDL 2 and
 riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
