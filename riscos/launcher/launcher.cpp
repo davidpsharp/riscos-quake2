@@ -1,11 +1,11 @@
 /*
  * Yamagi Quake II for RISC OS: the launcher (!YQuake2.Launcher), which !Run always runs.
  *
- * A small desktop task with the icon on the icon bar (menu: Info, Help, the games, Quit), as dhewm3's. With
- * game data (baseq2.pak0/pak) it starts the game at once, through the Obey file Game. While the
+ * A small desktop task with the icon on the icon bar (menu: Info, Help, the games, Quit), as dhewm3's.
+ * With game data (baseq2.pak0/pak) a click on it starts the game ticked in its menu (the original,
+ * until a mission pack is), through the Obey file Game; !Run's arguments start it at once. While the
  * game runs it has SDL's icon, so this one goes; when the game quits (its close icon included),
- * this icon comes back, and a click on it starts the game again. Without data it offers at once
- * to fetch the free Quake II demo:
+ * this icon comes back. Without data it offers at once to fetch the free Quake II demo:
  *
  *   1. download id Software's Windows demo installer (39 MB, a self-extracting zip) from a mirror
  *      of id's FTP site, over HTTP, with a progress bar, hashing it as it arrives;
@@ -1658,10 +1658,11 @@ bool Task_Running(char const * wanted)
 
 int main(int argc, char ** argv)
 {
-	// a second double-click on !YQuake2 while the launcher is on the icon bar: start the game
-	// (the first launcher sees it start, and takes its icon off), unless it's running already
+	// !YQuake2 run again, with arguments, while the launcher is on the icon bar: start the game
+	// with them (the first launcher sees it start, and takes its icon off), unless it's running
+	// already. Without arguments it does nothing: the icon is there to click.
 	if (Task_Running(LauncherName)) {
-		if (!Task_Running(GameTaskName) && Has_Game_Data()) {
+		if (argc > 1 && !Task_Running(GameTaskName) && Has_Game_Data()) {
 			for (int i = 1; i < argc; i++) {
 				GameArgs += std::string(argv[i]) + " ";
 			}
@@ -1706,8 +1707,11 @@ int main(int argc, char ** argv)
 	Put_Icon_On_Bar();
 	fprintf(stderr, "launcher: %s on the icon bar; game data %s\n", LAUNCHER_VERSION,
 		Has_Game_Data() ? "installed" : "not installed");
-	// with data, play at once (as a double-click on !YQuake2 always did); without, offer the demo
-	Icon_Clicked();
+	// without data, offer the demo at once; with it, wait for a click on the icon (the game ticked
+	// in its menu), unless !Run was given arguments (+map ..., a test's +exec ...): start with them
+	if (!Has_Game_Data() || argc > 1) {
+		Icon_Clicked();
+	}
 	Poll_Loop();
 	regs.r[0] = TaskHandle;
 	regs.r[1] = 0x4B534154;

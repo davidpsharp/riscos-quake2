@@ -37,9 +37,9 @@ If <YQuake2$Old>=1 Then Copy <YQuake2$Dir>.baseq2.config/cfg <YQuake2$Home>.base
 If <YQuake2$Old>=1 Then IfThere <YQuake2$Dir>.baseq2.save Then Copy <YQuake2$Dir>.baseq2.save <YQuake2$Home>.baseq2.save R~C~V~D~QF
 Unset YQuake2$Old
 
-| The launcher: on the icon bar for the session (as dhewm3's). With game data it starts the
-| game at once, through Game, and takes its icon off while the game (with SDL's icon) runs;
-| when the game quits, a click on the icon starts it again. Without data it offers to
-| download the free demo. Its log is launcherlog.
+| The launcher: on the icon bar for the session (as dhewm3's). With game data a click on it
+| starts the game ticked in its menu (arguments here start it at once), through Game, and it
+| takes its icon off while the game (with SDL's icon) runs; when the game quits, the icon
+| comes back. Without data it offers to download the free demo. Its log is launcherlog.
 WimpSlot -min 6144K -max 6144K
 Run <YQuake2$Dir>.Launcher %*0

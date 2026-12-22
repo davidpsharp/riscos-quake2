@@ -62,8 +62,7 @@ software Yamagi Quake II includes).
   game's `xatrix` (The Reckoning), `rogue` (Ground Zero) and `ctf` folders into folders of the
   same names in `!YQuake2`, then tick the game in the icon bar menu (shaded until its data is
   there) and click the icon to play it; the window's title names the pack. Quake II (original) is
-  ticked each time `!YQuake2` is run. Or start it with `+set game xatrix` (`rogue`, `ctf`). They
-  need the full game's `baseq2` too.
+  ticked each time `!YQuake2` is run. They need the full game's `baseq2` too.
 
 ## Playing
 
@@ -158,8 +157,9 @@ riscos-mesa's OpenGL come from Andy Youll's !MesaLibs through !SharedLibs.
 ## Running
 
 Install `YQuake2` from PackMan, or unpack the release zip. `!Run` starts the launcher
-(`riscos/launcher`, adapted from riscos-quake3's), which stays on the icon bar; with game data it
-starts the game at once (through `Game`). With none, it downloads id's demo installer
+(`riscos/launcher`, adapted from riscos-quake3's), which stays on the icon bar; with game data a
+click on it starts the game ticked in its menu (through `Game`; arguments to `!Run` start it at
+once, with them). With none, it downloads id's demo installer
 (`q2-314-demo-x86.exe`, 39 MB, a zip) from a mirror of id's FTP site, checks its SHA-256, shows id's
 licence, and only if it's accepted unpacks `Install/Data/baseq2` (`pak0.pak`, checked, and the
 player skins) into `!YQuake2.baseq2`, then starts the game. Dropping the installer on its icon
@@ -195,7 +195,8 @@ wait for the GPU). The demo download was tested on a Pi 3. Not done yet: USB pad
 only at a `vid_restart`) works, also in the attract demo, where Yamagi treats every other key as
 Escape (the modifiers no longer). The close icon ends the game, but the app stays on the icon bar (0.1.6): as dhewm3's, !Run
 always runs the launcher, which starts the game through `Game`, takes its own icon off while the
-game (with SDL's icon) runs and puts it back when it quits; a click starts the game again.
+game (with SDL's icon) runs and puts it back when it quits; a click starts the game again (from
+0.1.14 the first start is a click too, so the menu's game can be chosen first).
 Keeping the game itself running with its window closed is in `input/sdl2.c`
 (`RISCOS_CLOSE_TO_ICONBAR`), off until !MesaLibs' SDL reopens a hidden window when its icon bar
 icon is clicked (20.3.5-31 only brings an open one to the front).

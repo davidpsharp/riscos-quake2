@@ -39,7 +39,6 @@ the same name in !YQuake2: xatrix (The Reckoning), rogue (Ground Zero) and
 ctf (Capture The Flag). Then tick the game in the icon bar menu (it's
 shaded until its data is there) and click the icon to play it; the window's
 title shows which. Quake II (original) is ticked each time !YQuake2 is run.
-Or start !YQuake2 with +set game xatrix, rogue or ctf.
 
 Settings, saved games, screenshots and the log go in
 <Choices$Write>.YQuake2.baseq2 (usually !Boot.Choices.YQuake2; a mission
@@ -48,6 +47,8 @@ copied there the first time 0.1.4 or later runs.
 
 Playing
 -------
+Running !YQuake2 puts its icon on the icon bar: click it to play the game
+ticked in its menu (Quake II (original), or a mission pack; see above).
 It opens in a desktop window. For full screen, choose Options, Video and
 Full screen, or press Alt+Return, which switches between the two (also
 while the opening demo plays). Closing the window ends the game, but the
