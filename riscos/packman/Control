@@ -25,6 +25,6 @@ Description: Quake II's engine (Yamagi Quake II), for the Raspberry Pi
  free demo (39 MB); for the full game copy its baseq2 files (pak0-2, and
  the music) into !YQuake2.baseq2. The mission packs The Reckoning and
  Ground Zero, and Capture The Flag, are built in: copy their data from the
- full game, and choose them from the icon bar menu. Multiplayer works over
+ full game, and tick them in the icon bar menu. Multiplayer works over
  a network, with RISC OS or other Quake II players. !Help says how. USB
  game pads work through Richard Walker's USBJoystick, which comes with it.

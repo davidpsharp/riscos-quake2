@@ -1,6 +1,6 @@
 # Yamagi Quake II for RISC OS
 
-Version 0.1.14 (21 Dec 2026): the mission packs, Capture The Flag, and multiplayer.
+Version 0.1.14 (22 Dec 2026): the mission packs, Capture The Flag, and multiplayer.
 
 A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) (an enhanced Quake II engine) to
 RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the application
