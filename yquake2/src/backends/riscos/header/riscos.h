@@ -8,7 +8,7 @@
 #define RISCOS_H
 
 /* The port's version (riscos/package.sh and !Help read it) */
-#define RISCOS_PORT_VERSION "0.1.14"
+#define RISCOS_PORT_VERSION "0.1.15"
 #define RISCOS_PORT_DATE "22 Dec 2026"
 /* The Yamagi Quake II commit yquake2/ is taken from (update on each merge from upstream) */
 #define RISCOS_UPSTREAM_COMMIT "9b5b3002"
