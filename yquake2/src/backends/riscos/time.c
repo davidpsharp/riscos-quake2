@@ -20,7 +20,9 @@ static unsigned int counterRate, counterPeriod;
 unsigned long long
 RISCOS_Microseconds(void)
 {
-	unsigned int cs1, cs2, count;
+	static unsigned long long last;
+	unsigned long long now;
+	unsigned int cs, count = 0;
 
 	if (!counterRate)
 	{
@@ -33,24 +35,29 @@ RISCOS_Microseconds(void)
 		}
 	}
 
-	do
-	{
-		_swix(OS_ReadMonotonicTime, _OUT(0), &cs1);
-		count = 0;
+	/* two SWIs a call (each is dear where RISC OS is emulated): if the
+	   centisecond ticks between them, the result is up to a centisecond
+	   early, so it is never allowed to go back. That also covers emulators
+	   whose counter restarts before the centisecond count goes up. From
+	   riscos-quake3 0.2.16. */
+	_swix(OS_ReadMonotonicTime, _OUT(0), &cs);
+	now = (unsigned long long)cs * 10000;
 
-		if (counterPeriod)
+	if (counterPeriod)
+	{
+		_swix(OS_Hardware, _IN(0)|_INR(8,9)|_OUT(0), 0, 0, 21, &count);
+
+		if (count <= counterPeriod)
 		{
-			_swix(OS_Hardware, _IN(0)|_INR(8,9)|_OUT(0), 0, 0, 21, &count);
+			now += (unsigned long long)(counterPeriod - count) * 1000000 / counterRate;
 		}
-
-		_swix(OS_ReadMonotonicTime, _OUT(0), &cs2);
-	} while (cs1 != cs2);
-
-	if (!counterPeriod || count > counterPeriod)
-	{
-		return (unsigned long long)cs1 * 10000;
 	}
 
-	return (unsigned long long)cs1 * 10000 +
-		(unsigned long long)(counterPeriod - count) * 1000000 / counterRate;
+	if (now < last)
+	{
+		now = last;
+	}
+
+	last = now;
+	return now;
 }
