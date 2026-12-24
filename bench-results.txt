@@ -50,3 +50,18 @@
 2026-12-20 12:49 pi3 soft-win640 [ref_soft]: 632 frames, 18.3 seconds: 34.5 fps
 2026-12-20 12:50 pi3 soft-win320 [ref_soft]: 632 frames, 9.8 seconds: 64.7 fps
 2026-12-20 12:51 pi3 soft-full640 [ref_soft]: 632 frames, 17.4 seconds: 36.3 fps
+2026-12-24 11:13 pi4-socrates 0.1.14 run1 win640 [ref_gl1]: 632 frames, 2.6 seconds: 247.1 fps (presents 654, GPU waits 162.5+0.0 ms, GPU busy ms)
+2026-12-24 11:13 pi4-socrates 0.1.14 run2 win640 [ref_gl1]: 632 frames, 2.5 seconds: 248.2 fps (presents 654, GPU waits 161.9+0.0 ms, GPU busy ms)
+2026-12-24 11:13 pi4-socrates 0.1.14 run3 win640 [ref_gl1]: 632 frames, 2.6 seconds: 247.2 fps (presents 654, GPU waits 163.6+0.0 ms, GPU busy ms)
+2026-12-24 11:13 pi4-socrates 0.1.14 run4 win640 [ref_gl1]: 632 frames, 2.5 seconds: 251.6 fps (presents 654, GPU waits 162.5+0.0 ms, GPU busy ms)
+2026-12-24 11:13 pi4-socrates 0.1.14 run5 win640 [ref_gl1]: 632 frames, 2.5 seconds: 251.3 fps (presents 654, GPU waits 162.1+0.0 ms, GPU busy ms)
+2026-12-24 11:14 romac-q2rel 0.1.14 romac0.2.0 quiet run1 win640 [ref_gl1]: 632 frames, 1.6 seconds: 403.8 fps
+2026-12-24 11:15 romac-q2rel 0.1.14 romac0.2.0 quiet run2 win640 [ref_gl1]: 632 frames, 1.4 seconds: 440.4 fps
+2026-12-24 11:15 romac-q2rel 0.1.14 romac0.2.0 quiet run3 win640 [ref_gl1]: 632 frames, 1.8 seconds: 348.2 fps
+2026-12-24 11:15 romac-q2rel 0.1.14 romac0.2.0 quiet run4 win640 [ref_gl1]: 632 frames, 1.3 seconds: 492.6 fps
+2026-12-24 11:15 romac-q2rel 0.1.14 romac0.2.0 quiet run5 win640 [ref_gl1]: 632 frames, 1.3 seconds: 480.6 fps
+2026-12-24 11:16 rowin-q2 0.1.14 rowin0.2.0 run1 win640 [ref_gl1]: 632 frames, 2.2 seconds: 281.1 fps
+2026-12-24 11:16 rowin-q2 0.1.14 rowin0.2.0 run2 win640 [ref_gl1]: 632 frames, 2.1 seconds: 306.3 fps
+2026-12-24 11:16 rowin-q2 0.1.14 rowin0.2.0 run3 win640 [ref_gl1]: 632 frames, 2.1 seconds: 295.2 fps
+2026-12-24 11:16 rowin-q2 0.1.14 rowin0.2.0 run4 win640 [ref_gl1]: 632 frames, 2.1 seconds: 294.0 fps
+2026-12-24 11:17 rowin-q2 0.1.14 rowin0.2.0 run5 win640 [ref_gl1]: 632 frames, 2.1 seconds: 294.1 fps
