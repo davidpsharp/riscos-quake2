@@ -1,4 +1,5 @@
-USBJoystick 0.26, Richard Walker's USB joystick module (Apache-2.0): the GitLab CI
-release of gitlab.riscosopen.org/rwalker/usbjoystick, as riscos-flycast ships it
-(riscos/app/usbjoystick). package.sh puts it in !YQuake2, and its licence at the end
-of Licences; !Run loads it if !System hasn't a copy of 0.26 or later.
+USBJoystick 0.27 (26 Dec 2026), Richard Walker's USB joystick module (Apache-2.0): the GitLab CI
+release of gitlab.riscosopen.org/rwalker/usbjoystick (pipeline 28248, job 272961, commit 7caf8dd;
+!System.500.Modules.USBJoystick from its USBJoystick027.zip). 0.27 adds rumble (Joystick_Rumble),
+which riscospads passes on to SDL. package.sh puts it in !YQuake2, and its licence at the end
+of Licences; !Run loads it if !System hasn't a copy of 0.27 or later.

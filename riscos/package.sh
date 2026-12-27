@@ -17,7 +17,7 @@ cp $RISCOS_DEVKIT/LICENCES.txt "$A/Licences,fff" 2>/dev/null || true
 cp yquake2/LICENSE "$A/COPYING,fff"
 # USBJoystick (game pads), which Game loads if !System hasn't it, and its licence
 cp riscos/usbjoystick/USBJoystick,ffa $A/
-{ printf '\n\nUSBJoystick 0.26 (Richard Walker, gitlab.riscosopen.org/rwalker/usbjoystick)\n\n'; cat riscos/usbjoystick/LICENSE; } >> "$A/Licences,fff"
+{ printf '\n\nUSBJoystick 0.27 (Richard Walker, gitlab.riscosopen.org/rwalker/usbjoystick)\n\n'; cat riscos/usbjoystick/LICENSE; } >> "$A/Licences,fff"
 sh riscos/launcher/build.sh >/dev/null
 cp build/launcher/Launcher,ff8 $A/
 mkdir -p $A/baseq2

@@ -1,6 +1,6 @@
 # Yamagi Quake II for RISC OS
 
-Version 0.1.15 (22 Dec 2026): USB pads without a Guide button have their buttons in the right places. 0.1.14 added the mission packs, Capture The Flag, and multiplayer.
+Version 0.1.15 (27 Dec 2026): game pads work with USBJoystick 0.27 (now bundled) and rumble where the pad can; USB pads without a Guide button have their buttons in the right places. 0.1.14 added the mission packs, Capture The Flag, and multiplayer.
 
 A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) (an enhanced Quake II engine) to
 RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the application
@@ -171,7 +171,7 @@ for `Sys_GetHomeDir`, and copies 0.1.3's in-app `config.cfg` and `save` there on
 
 The icon is drawn by `riscos/tools/make_icon.py` from Yamagi's own icon (`yquake2/stuff/icon/Quake2.png`, as the Quake 4 and dhewm3 ports use their source ports' icons): its two strokes taller and bolder, polished steel, a faint orange glow. `riscos/tools/make_sprites.py` makes `!Sprites`/`!Sprites22` from it (the commands are in `make_icon.py`).
 
-The first line of `qconsole.log` (and of `stdout`) names the exact source: the port's version, its git tag (`v<version>`; tag each release) and the upstream commit `yquake2/` came from (`RISCOS_UPSTREAM_COMMIT` in `riscos.h`; update it when merging from upstream). Default pad bindings (Yamagi has none) are given once to unbound buttons by `riscos_paddefaults` (`cl_keyboard.c`, run after the configs in `frame.c`; marked done by the archived cvar of that name; Controls' reset defaults forces it). USB game pads go through riscos-quake3's `riscospads` (`src/backends/riscos/riscos_pads.c`, polled in `IN_Update` and `IN_Controller_Init` in `sdl2.c`) and Richard Walker's USBJoystick 0.26 (`riscos/usbjoystick`, Apache-2.0, bundled; `Game` loads it unless `YQuake2$NoJoystick` is set). Screenshots are on Insert and Print Screen as PNG (`frame.c`, `menu.c`: F12 is the desktop's command line), typed &B60 by `RISCOS_SetFileType` (`vid.c`). The frame counter (`cl_showfps`) is on by default on RISC OS, in whole frames per second (`cl_main.c`, `cl_screen.c`); !Help says how to
+The first line of `qconsole.log` (and of `stdout`) names the exact source: the port's version, its git tag (`v<version>`; tag each release) and the upstream commit `yquake2/` came from (`RISCOS_UPSTREAM_COMMIT` in `riscos.h`; update it when merging from upstream). Default pad bindings (Yamagi has none) are given once to unbound buttons by `riscos_paddefaults` (`cl_keyboard.c`, run after the configs in `frame.c`; marked done by the archived cvar of that name; Controls' reset defaults forces it). USB game pads go through riscos-quake3's `riscospads` (`src/backends/riscos/riscos_pads.c`, polled in `IN_Update` and `IN_Controller_Init` in `sdl2.c`) and Richard Walker's USBJoystick 0.27 (`riscos/usbjoystick`, Apache-2.0, bundled; `Game` loads it unless `YQuake2$NoJoystick` is set). Screenshots are on Insert and Print Screen as PNG (`frame.c`, `menu.c`: F12 is the desktop's command line), typed &B60 by `RISCOS_SetFileType` (`vid.c`). The frame counter (`cl_showfps`) is on by default on RISC OS, in whole frames per second (`cl_main.c`, `cl_screen.c`); !Help says how to
 turn it off.
 
 ## Status (18 Dec 2026, the demo's `q2demo1.dm2` timedemo, uncapped)
