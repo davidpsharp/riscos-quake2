@@ -1,6 +1,6 @@
 # Yamagi Quake II for RISC OS
 
-Version 0.1.15 (27 Dec 2026): game pads work with USBJoystick 0.27 (now bundled) and rumble where the pad can; USB pads without a Guide button have their buttons in the right places. 0.1.14 added the mission packs, Capture The Flag, and multiplayer.
+Version 0.1.15 (27 Dec 2026): game pads work with USBJoystick 0.27 (now bundled) and rumble where the pad can; wired Xbox pads have their sticks, D-pad and buttons right; USB pads without a Guide button have their buttons in the right places. 0.1.14 added the mission packs, Capture The Flag, and multiplayer.
 
 A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) (an enhanced Quake II engine) to
 RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the application
