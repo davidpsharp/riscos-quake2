@@ -10,6 +10,8 @@
 #   riscos/romac-target.sh status
 #
 # ROMAC_APP: the RoMac.app to run (default the installed /Applications/RoMac.app).
+# RUNWAY_HIRES: 0 by default (RoMac 0.2.2 turns High Resolution on for Retina screens), so frame
+# rates compare with earlier ones; RUNWAY_HIRES=1 to test it on.
 # ROMAC_NAME: another instance (its own data folder build/<name>, target <name>, port
 # ROMAC_RORTH_PORT); ROMAC_STOCK3D=1 keeps the app's own !RISC3D and !MesaLibs (as released).
 # RISC OS port, copyright David Sharp 2026
@@ -88,7 +90,7 @@ start)
 	running && { echo "already running (pid $(cat "$pidf"))"; exit 0; }
 	[ -d "$data/hd4/!Rorth" ] || { echo "run setup first"; exit 1; }
 	ROMAC_RESOURCES=$res ROMAC_DATA=$data ROMAC_BIN=$app/Contents/MacOS/RoMac \
-	RUNWAY_NO_WINDOW=1 RUNWAY_ALLOW_UNTESTED=0 \
+	RUNWAY_NO_WINDOW=1 RUNWAY_ALLOW_UNTESTED=0 RUNWAY_HIRES=${RUNWAY_HIRES:-0} \
 		nohup "$res/romac" > "$log" 2>&1 &
 	echo $! > "$pidf"
 	echo "started, pid $!; log $log"
