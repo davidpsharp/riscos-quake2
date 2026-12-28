@@ -10,6 +10,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include <kernel.h>
 
 #include "../../common/header/shared.h"
 #include "header/riscos.h"
@@ -42,6 +43,17 @@ RISCOS_CrashHandler(int sig, siginfo_t *info, void *context)
 
 	fflush(stderr);
 	RISCOS_DiscKeepAwakeClose();
+
+	/* stop any pad's rumble (riscospads' own stop needs SDL, which may be what crashed):
+	   Joystick_Rumble slot,0,0 for every slot, errors ignored */
+	for (i = 0; i < 32; i++)
+	{
+		_kernel_swi_regs r;
+
+		memset(&r, 0, sizeof(r));
+		r.r[0] = i;
+		_kernel_swi(0x43F54, &r, &r);
+	}
 
 	signal(sig, SIG_DFL);
 	raise(sig);
