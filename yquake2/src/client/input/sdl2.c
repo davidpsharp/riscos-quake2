@@ -2546,6 +2546,15 @@ Controller_Rumble(const char *name, vec3_t source, qboolean from_player,
 
 	// Com_Printf("%-29s: vol %5u - %4u ms - dp %.3f l %5.0f h %5.0f\n",
 	//	name, effect_volume, duration, dist_prop, low_freq, hi_freq);
+#ifdef __riscos__
+	/* RISC OS: joy_haptic_log 1 lists each rumble and the sound behind it */
+	if (Cvar_VariableValue("joy_haptic_log"))
+	{
+		Com_Printf("rumble %-29s: vol %5u - %4u ms - %s dp %.3f l %5.0f h %5.0f\n",
+			name, effect_volume, duration, from_player ? "player" : "world",
+			dist_prop, low_freq, hi_freq);
+	}
+#endif
 
 #if SDL_VERSION_ATLEAST(2, 0, 9)
 	if (SDL_GameControllerRumble(controller, low_freq, hi_freq, duration) == -1)
