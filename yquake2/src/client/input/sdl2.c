@@ -2547,10 +2547,11 @@ Controller_Rumble(const char *name, vec3_t source, qboolean from_player,
 	// Com_Printf("%-29s: vol %5u - %4u ms - dp %.3f l %5.0f h %5.0f\n",
 	//	name, effect_volume, duration, dist_prop, low_freq, hi_freq);
 #ifdef __riscos__
-	/* RISC OS: joy_haptic_log 1 lists each rumble and the sound behind it */
+	/* RISC OS: joy_haptic_log 1 lists each rumble and the sound behind it, in
+	   !YQuake2.stdout only (not on the screen) */
 	if (Cvar_VariableValue("joy_haptic_log"))
 	{
-		Com_Printf("rumble %-29s: vol %5u - %4u ms - %s dp %.3f l %5.0f h %5.0f\n",
+		printf("rumble %-29s: vol %5u - %4u ms - %s dp %.3f l %5.0f h %5.0f\n",
 			name, effect_volume, duration, from_player ? "player" : "world",
 			dist_prop, low_freq, hi_freq);
 	}
