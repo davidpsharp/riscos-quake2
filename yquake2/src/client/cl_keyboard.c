@@ -1235,6 +1235,19 @@ Key_RISCOSPadDefaults_f(void)
 	cvar_t *done = Cvar_Get("riscos_paddefaults", "0", CVAR_ARCHIVE);
 	qboolean force = Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "force");
 	size_t i;
+	cvar_t *rumble = Cvar_Get("riscos_rumbledefault", "0", CVAR_ARCHIVE);
+
+	/* Rumble on, once, for configs saved before it was on by default (0.1.15), which hold
+	   Yamagi's joy_haptic_magnitude 0: rumble never worked on RISC OS before then */
+	if (rumble->value < 1)
+	{
+		if (Cvar_VariableValue("joy_haptic_magnitude") <= 0)
+		{
+			Cvar_Set("joy_haptic_magnitude", "1");
+		}
+
+		Cvar_Set("riscos_rumbledefault", "1");
+	}
 
 	if (done->value >= 1 && !force)
 	{

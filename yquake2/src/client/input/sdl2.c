@@ -2976,7 +2976,12 @@ IN_Init(void)
 	m_yaw = Cvar_Get("m_yaw", "0.022", CVAR_ARCHIVE);
 	sensitivity = Cvar_Get("sensitivity", "3", CVAR_ARCHIVE);
 
+#ifdef __riscos__
+	/* RISC OS: rumble is on by default (joy_haptic_magnitude 0 turns it off) */
+	joy_haptic_magnitude = Cvar_Get("joy_haptic_magnitude", "1.0", CVAR_ARCHIVE);
+#else
 	joy_haptic_magnitude = Cvar_Get("joy_haptic_magnitude", "0.0", CVAR_ARCHIVE);
+#endif
 	joy_haptic_distance = Cvar_Get("joy_haptic_distance", "100.0", CVAR_ARCHIVE);
 	haptic_feedback_filter = Cvar_Get("joy_haptic_filter", default_haptic_filter, CVAR_ARCHIVE);
 

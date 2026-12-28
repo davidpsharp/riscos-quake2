@@ -80,6 +80,12 @@ computer, Start opens the menu. Options, Customize Gamepad changes them
 (buttons you had already bound keep yours). *Set RISCOSPads$Debug 1 before
 starting writes what the pad reports to !YQuake2.stderr.
 
+Rumble: pads that can rumble (Xbox 360, PS3 and PS4 pads, with USBJoystick
+0.27) do when you fire, get hurt, land a long fall or are near explosions,
+doors and lifts. It is on by default: Options, Customize Gamepad has a
+rumble intensity slider (shown when the pad can rumble), and
+joy_haptic_magnitude 0 in the console turns it off. The setting is kept.
+
 Screenshots: press Insert (or Print Screen) to save the picture as a PNG
 in <Choices$Write>.YQuake2.baseq2.scrnshot (q2_0000/png, q2_0001/png, ...).
 F12, Quake II's usual key, opens the desktop's command line on RISC OS.
