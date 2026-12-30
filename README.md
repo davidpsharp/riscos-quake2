@@ -1,6 +1,6 @@
 # Yamagi Quake II for RISC OS
 
-Version 0.1.15 (29 Dec 2026): game pads work with USBJoystick 0.27 (now bundled) and rumble (on by default) where the pad can; wired Xbox pads have their sticks, D-pad and buttons right; USB pads without a Guide button have their buttons in the right places. Another Joystick module (such as !HID's) no longer crashes the game at start-up (Andrew Youll's fix), and the Info window links to the home page. 0.1.14 added the mission packs, Capture The Flag, and multiplayer.
+Version 0.1.16 (30 Dec 2026): built with riscos-crossdev 1.21 (UnixLib 5.0.3.19), whose older UnixLib could damage RISC OS's module area on exit and lock the machine up later. 0.1.15 (29 Dec 2026): game pads work with USBJoystick 0.27 (now bundled) and rumble (on by default) where the pad can; wired Xbox pads have their sticks, D-pad and buttons right; USB pads without a Guide button have their buttons in the right places. Another Joystick module (such as !HID's) no longer crashes the game at start-up (Andrew Youll's fix), and the Info window links to the home page. 0.1.14 added the mission packs, Capture The Flag, and multiplayer.
 
 A port of [Yamagi Quake II](https://www.yamagi.org/quake2/) (an enhanced Quake II engine) to
 RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), as the application
@@ -38,7 +38,7 @@ game), and the full game's city1 in a window on the desktop, with the icon on th
 - `xatrix/`, `rogue/`, `ctf/`: the game code of The Reckoning, Ground Zero and Capture The Flag,
   from Yamagi's repos (XATRIX_2_18, ROGUE_2_17, CTF_1_14, 18 Dec 2026); the only change, under
   `__riscos__`, is the shared random-number table in `src/shared/rand.c`.
-- `riscos/`: the cross-build (Docker image from riscos-quake3's: riscos-crossdev 1.11 with
+- `riscos/`: the cross-build (Docker image from riscos-quake3's: riscos-crossdev 1.21 with
   riscos-mesa's 20.3.5-28 devkit), the module linking, the icon-bar launcher (`launcher/`) and
   the application (`app/!YQuake2`).
 
